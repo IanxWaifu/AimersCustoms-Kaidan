@@ -4,7 +4,8 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--Link Summon procedure
-	Aimer.KyoshinLinkProcedure(c,nil,2,3,s.lcheck)
+	Link.AddProcedure(c,nil,2,3,s.lcheck,nil,nil,LOCATION_STZONE,nil,s.exfilter)
+	--[[Aimer.KyoshinLinkProcedure(c,nil,2,3,s.lcheck)--]]
 	--Summon Limit Once
 	c:SetSPSummonOnce(id)
 	--Cannot target
@@ -47,6 +48,9 @@ s.ritual_material_required=1
 --Material Check
 function s.lcheck(g,lc,sumtype,tp)
 	return g:IsExists(Card.IsSetCard,1,nil,SET_KYOSHIN,lc,sumtype,tp)
+end
+function s.exfilter(c)
+	return c:IsFaceup() and c:IsOriginalType(TYPE_MONSTER)
 end
 
 function s.linkfilter1(c)

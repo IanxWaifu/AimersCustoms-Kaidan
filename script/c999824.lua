@@ -3,8 +3,8 @@
 local s,id=GetID()
 Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-	--Apply Astral Shift
-	Aimer.AddAstralShift(c)
+	--Apply the Astral typing / slide procedure
+	Astral.AddProcedure(c)
 	Link.AddProcedure(c,aux.FilterBoolFunctionEx(s.lfilter),2,2,nil,aux.Stringid(id,0))
 	Aimer.AddExtraLinkProcedure(c,aux.FilterBoolFunctionEx(s.exfilter),2,2,nil,aux.Stringid(id,1))
 	c:EnableReviveLimit()
@@ -29,7 +29,7 @@ function s.initial_effect(c)
 	e2:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e2:SetCountLimit(1,{id,1})
 	e2:SetCode(EVENT_FREE_CHAIN)
-	e2:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return Duel.IsMainPhase() and e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0 end)
+	e2:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return Duel.IsMainPhase() and e:GetHandler():GetAstralayCount()==0 end)
 	e2:SetTarget(s.seqtg)
 	e2:SetOperation(s.seqop)
 	c:RegisterEffect(e2)
@@ -39,7 +39,7 @@ function s.initial_effect(c)
 	e5:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e5:SetType(EFFECT_TYPE_IGNITION)
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
+	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET,EFFECT_FLAG2_ASTRAL)
 	e5:SetCountLimit(1)
 	e5:SetCondition(s.spcon)
 	e5:SetTarget(s.sptg)
@@ -48,13 +48,12 @@ function s.initial_effect(c)
 end
 s.listed_series={SET_NOVALXON}
 s.listed_names={id}
-s.astral_shift={id}
 
 function s.lfilter(c)
 	return c:IsSetCard(SET_NOVALXON) and c:IsMonster() and c:IsLocation(LOCATION_MZONE) and c:IsFaceup()
 end
 function s.exfilter(c)
-	return c:GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)>0 and c:IsMonster() and c:IsLocation(LOCATION_MZONE) and c:IsFaceup()
+	return c:GetAstralayCount()>0 and c:IsMonster() and c:IsLocation(LOCATION_MZONE) and c:IsFaceup()
 end
 
 --Search
@@ -108,7 +107,7 @@ end
 
 --Astral Effect
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==1
+	return e:GetHandler():GetAstralayCount()>0
 end
 function s.spfilter(c,e,tp) 
 	return c:IsMonster() and c:IsCanBeSpecialSummoned(e,0,tp,false,false) 
@@ -116,7 +115,7 @@ end
 
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_GRAVE+LOCATION_HAND,0,1,nil,e,tp) end
+		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_GRAVE+LOCATION_HAND,0,1,nil,e,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE+LOCATION_HAND)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
@@ -127,6 +126,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if #g>0 then
 		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 	end
-	Duel.RaiseSingleEvent(e:GetHandler(),EVENT_ASTRAL_EFFECT_PROC,e,0,0,0,0)
-	e:GetHandler():RegisterFlagEffect(REGISTER_FLAG_ASTRAL_STATE,RESET_EVENT+RESET_TODECK|RESET_TOHAND|RESET_TEMP_REMOVE|RESET_REMOVE|RESET_TOGRAVE|RESET_TURN_SET,0,0)
+	--Rotate the stack (and end it once every member has used its effect)
+	Astral.Swap(e:GetHandler())
 end

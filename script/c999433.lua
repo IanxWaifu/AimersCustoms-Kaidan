@@ -4,36 +4,9 @@ local s,id=GetID()
 Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	--2+ Zombie monsters with different 
-	--2 monsters
-	local e0=Effect.CreateEffect(c)
-	e0:SetType(EFFECT_TYPE_SINGLE)
-	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e0:SetCode(EFFECT_FUSION_MATERIAL)
-	e0:SetDescription(aux.Stringid(id,3))
-	e0:SetCondition(Fusion.ConditionMixRep(true,true,s.ffilter1,2,2))
-	e0:SetOperation(Fusion.OperationMixRep(true,true,s.ffilter1,2,2))
-	c:RegisterEffect(e0)
-	local e0a=e0:Clone()
-	e0a:SetDescription(aux.Stringid(id,4))
-	e0a:SetCondition(Fusion.ConditionMixRep(true,true,s.ffilter1,3,3))
-	e0a:SetOperation(Fusion.OperationMixRep(true,true,s.ffilter1,3,3))
-	c:RegisterEffect(e0a)
-	local e0b=e0:Clone()
-	e0b:SetDescription(aux.Stringid(id,5))
-	e0b:SetCondition(Fusion.ConditionMixRep(true,true,s.ffilter1,4,4))
-	e0b:SetOperation(Fusion.OperationMixRep(true,true,s.ffilter1,4,4))
-	c:RegisterEffect(e0b)
-	local e0c=e0:Clone()
-	e0c:SetDescription(aux.Stringid(id,6))
-	e0c:SetCondition(Fusion.ConditionMixRep(true,true,s.ffilter1,5,5))
-	e0c:SetOperation(Fusion.OperationMixRep(true,true,s.ffilter1,5,5))
-	c:RegisterEffect(e0c)
-	local e0d=e0:Clone()
-	e0d:SetDescription(aux.Stringid(id,7))
-	e0d:SetCondition(Fusion.ConditionMixRep(true,true,s.ffilter1,6,6))
-	e0d:SetOperation(Fusion.OperationMixRep(true,true,s.ffilter1,6,6))
-	c:RegisterEffect(e0d)
+	--2+ Zombie monsters with different attributes.
+	--Kaidan distinct call, 1 Material #N with Rescon
+	Fusion.AddProcSingMixN(c,s.basefilter1,Fusion.DistinctRescon(s.keyfunc1),2,7,aux.Stringid(id,3))
 	--spsummon condition
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -53,14 +26,14 @@ function s.initial_effect(c)
 	e3:SetCode(EFFECT_SET_BASE_DEFENSE)
 	c:RegisterEffect(e3)
 	-- Gain Attribute
-    local e4 = Effect.CreateEffect(c)
-    e4:SetType(EFFECT_TYPE_SINGLE + EFFECT_TYPE_CONTINUOUS)
+    local e4=Effect.CreateEffect(c)
+    e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
     e4:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
     e4:SetCode(EVENT_SPSUMMON_SUCCESS)
     e4:SetCondition(s.spcon)
     e4:SetOperation(s.attrOperation)
     c:RegisterEffect(e4)
-    local e5 = Effect.CreateEffect(c)
+    local e5=Effect.CreateEffect(c)
     e5:SetType(EFFECT_TYPE_SINGLE)
     e5:SetCode(EFFECT_MATERIAL_CHECK)
     e5:SetValue(s.valcheck)
@@ -94,11 +67,14 @@ s.listed_names={id,CARD_ZORGA}
 
 
 
-function s.ffilter1(c,fc,sumtype,sub,mg,sg)
-    return c:IsRace(RACE_ZOMBIE,fc,sumtype,fc:GetControler()) and c:GetAttribute(fc,sumtype,fc:GetControler())>0 and (not sg or #sg>0 and not sg:IsExists(s.fusfilter,1,c,c:GetAttribute(fc,sumtype,fc:GetControler()),fc,sumtype,fc:GetControler()))
+--basefilter/keyfunc for Fusion.SingMixN (see proc_fusion.lua for the exact contract
+--each is called with -- verified against the core, not guessed, which is what went
+--wrong with the old s.ffilter1/s.fusfilter pair this replaces).
+function s.basefilter1(c,fc,sumtype,tp)
+	return c:IsRace(RACE_ZOMBIE) and c:GetAttribute()>0
 end
-function s.fusfilter(c,attr,fc,sumtype,sub1,sub2)
-    return c:IsAttribute(attr,fc,sumtype,fc:GetControler()) 
+function s.keyfunc1(c)
+	return c:GetAttribute()
 end
 
 --[[local ATTRIBUTES=ATTRIBUTE_EARTH|ATTRIBUTE_WATER|ATTRIBUTE_FIRE|ATTRIBUTE_WIND|ATTRIBUTE_DARK|ATTRIBUTE_LIGHT

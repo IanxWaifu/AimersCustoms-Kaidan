@@ -1,5 +1,9 @@
 --Scripted by IanxWaifu
 --Daemon of Ruin, Lamashtu
+--Rescripted: the e2 pendulum-zone effect now uses the standardized column
+--helpers (Duel.GetColumnMZone / GetColumnSZone / IsAbleToColumn / IsAbleToColumnST
+--/ IsAbleToColumnSummon) in place of the hand-rolled pz1/pz2 + seq/STZ zone math.
+--The KeepAlive group (e1) and its card-name tracking are preserved untouched.
 local s,id=GetID()
 function s.initial_effect(c)
 	--pendulum summon
@@ -47,7 +51,7 @@ function s.initial_effect(c)
 	local e4=e3:Clone()
 	e4:SetCode(EVENT_SPSUMMON_SUCCESS)
 	c:RegisterEffect(e4)
-	--effect gain 
+	--effect gain
 	local e5=Effect.CreateEffect(c)
 	e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
 	e5:SetCode(EVENT_BE_MATERIAL)
@@ -72,175 +76,82 @@ function s.regop(e)
 	end
 end
 function s.thcon(e,tp,eg,ep,ev,re,r,rp)
-    local c = e:GetHandler()
-    local te, p, loc, seq = Duel.GetChainInfo(ev, CHAININFO_TRIGGERING_EFFECT, CHAININFO_TRIGGERING_CONTROLER, CHAININFO_TRIGGERING_LOCATION, CHAININFO_TRIGGERING_SEQUENCE)
-    local tc = te:GetHandler()
-    local cg = tc:GetColumnGroup(1, 1)
-    if not cg:IsContains(c) then
-        return false
+	local c=e:GetHandler()
+	local te,p,loc,seq = Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_EFFECT,CHAININFO_TRIGGERING_CONTROLER,CHAININFO_TRIGGERING_LOCATION,CHAININFO_TRIGGERING_SEQUENCE)
+	local tc=te:GetHandler()
+	-- The activation must have happened in this card's column (or an adjacent one).
+	if not Duel.IsInColumn(c,tc,1,1) then
+		return false
 	end
-    local flageff=c:GetFlagEffectLabel(1)
-    c:RegisterFlagEffect(1,RESET_EVENT|RESETS_STANDARD&~RESET_TURN_SET|RESET_CHAIN,0,1,re:GetHandler():GetCardID())
-    if flageff==nil then e:GetLabelObject():Clear() end
-    return flageff==nil
+	local flageff=c:GetFlagEffectLabel(1)
+	c:RegisterFlagEffect(1,RESET_EVENT|RESETS_STANDARD&~RESET_TURN_SET|RESET_CHAIN,0,1,re:GetHandler():GetCardID())
+	if flageff==nil then e:GetLabelObject():Clear() end
+	return flageff==nil
 end
-function s.thfilter(c,e,tp,...)
-	return not c:IsCode(...) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,zone) and c:IsSetCard(0x718) and c:IsMonster()
+
+function s.selfilter(c,e,tp,excode,anchor)
+	if c:IsCode(excode) then return false end
+	if c:IsMonster() then
+		return c:IsSetCard(0x718) and Duel.IsAbleToColumnSummon(c,anchor,e,1,1)
+	end
+	return c:IsSetCard(0x719) and c:IsSSetable() and not c:IsType(TYPE_FIELD) and Duel.IsAbleToColumnST(anchor,1,1)
 end
-function s.setfilter(c,e,tp,...)
-	return not c:IsCode(...) and c:IsSetCard(0x719) and c:IsSSetable()
+
+-- For a card in the KeepAlive group, is there any valid (different-named) target?
+function s.chk(gc,e,tp,anchor)
+	return Duel.IsExistingMatchingCard(s.selfilter,tp,LOCATION_GRAVE|LOCATION_HAND,0,1,gc,e,tp,gc:GetCode(),anchor)
 end
-function s.chk(c,e,tp,zone)
-	return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_GRAVE+LOCATION_HAND,0,1,c,e,tp,c:GetCode(),zone)
+
+-- Banish redirect shared by both the summon and set branches.
+function s.regbanish(c,tg)
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(3300)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)
+	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_CLIENT_HINT)
+	e1:SetReset(RESET_EVENT+RESETS_REDIRECT)
+	e1:SetValue(LOCATION_REMOVED)
+	tg:RegisterEffect(e1)
 end
-function s.schk(c,e,tp,stzone)
-	return Duel.IsExistingMatchingCard(s.setfilter,tp,LOCATION_GRAVE+LOCATION_HAND,0,1,c,e,tp,c:GetCode(),stzone)
-end
+
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-    local g=e:GetLabelObject()
-    local c=e:GetHandler()
-    local zone=0
-    local stzone=0
-    local pz1 = (c == Duel.GetFieldCard(tp, LOCATION_PZONE, 0))
-	local pz2 = (c == Duel.GetFieldCard(tp, LOCATION_PZONE, 1))
-    local seq1=Duel.GetFieldCard(tp,LOCATION_MZONE,0)
-    local seq2=Duel.GetFieldCard(tp,LOCATION_MZONE,1)
-    local seq3=Duel.GetFieldCard(tp,LOCATION_MZONE,3)
-    local seq4=Duel.GetFieldCard(tp,LOCATION_MZONE,4) 
-    local STZ2=Duel.GetFieldCard(tp,LOCATION_SZONE,1)
-    local STZ4=Duel.GetFieldCard(tp,LOCATION_SZONE,3)
-	local stg=g:IsExists(s.schk,1,nil,e,tp,stzone)
-    local mtg=g:IsExists(s.chk,1,nil,e,tp,zone)
-    --Check Left Pzone
-
-		if pz1 and not STZ2 then stzone=1<<1 end
-		if pz2 and not STZ4 then stzone=1<<3 end
-		  -- Check Left Pzone
-	    if pz1 and not seq1 and seq2 then zone=1 end
-	    if pz1 and not seq1 and not seq2 then zone=1|2 end 
-	    if pz1 and seq1 and not seq2 then zone=2 end 
-	    -- Check Right Pzone
-	    if pz2 and not seq4 and seq3 then zone=16 end   
-	    if pz2 and not seq4 and not seq3 then zone=8|16 end   
-	    if pz2 and seq4 and not seq3 then zone=8 end 
-	
-    if chk==0 then return 
-    --Group Case
-    (stg and mtg and ((pz1 and not seq1 and seq2 and not STZ2) or (pz1 and not seq2 and seq1 and not STZ2)) or ((pz2 and not seq3 and seq4 and not STZ4) or (pz2 and not seq4 and seq3 and not STZ4)) or
-
-    	((pz1 and not seq1 and not seq2 and not STZ2) or (pz2 and not seq3 and not seq4 and not STZ4))) 
-
-    or
-    --Spell/Trap Case
-    (stg and ((pz1 and seq1 and seq2 and not STZ2) or (pz2 and seq3 and seq4 and not STZ4) or (pz1 and not STZ2) or (pz2 and not STZ4))) 
-    or ((stg and ((pz1 and seq1 and seq2 and not STZ2) or (pz2 and seq3 and seq4 and not STZ4) or (pz1 and not STZ2) or (pz2 and not STZ4))) and not mtg)
-
-    or 
-    --Monster Case
-    (mtg and (((pz1 and seq1 and not seq2 and STZ2) or (pz1 and seq2 and not seq1 and STZ2)) or ((pz2 and seq3 and not seq4 and STZ4) or (pz2 and seq4 and not seq3 and STZ2)) 
-    	or ((pz1 and not seq1 and not seq2 and STZ2) or (pz2 and not seq1 and not seq2 and STZ4))))
-    or ((mtg and (((pz1 and seq1 and not seq2 and STZ2) or (pz1 and seq2 and not seq1 and STZ2)) or ((pz2 and seq3 and not seq4 and STZ4) or (pz2 and seq4 and not seq3 and STZ2)) 
-    	or ((pz1 and not seq1 and not seq2 and STZ2) or (pz2 and not seq1 and not seq2 and STZ4)))) and not stg)
+	local g=e:GetLabelObject()
+	local c=e:GetHandler()
+	if chk==0 then return g:IsExists(s.chk,1,nil,e,tp,c) end
+	-- Pick which chained card's name to work off of (preserved KeepAlive logic).
+	if #g>1 then
+		Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,1))
+		e:SetLabel(g:Select(tp,1,1,nil):GetFirst():GetCardID())
+	else
+		e:SetLabel(g:GetFirst():GetCardID())
 	end
-
-
-    if #g>1 then
-        Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(id,1))
-        e:SetLabel(g:Select(tp,1,1,nil):GetFirst():GetCardID())
-    else
-        e:SetLabel(g:GetFirst():GetCardID())
-    end
-    Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND+LOCATION_GRAVE)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_HAND|LOCATION_GRAVE)
 end
-
-
-
---use this
-function s.thop(e, tp, eg, ep, ev, re, r, rp)
-    local tc = Duel.GetCardFromCardID(e:GetLabel())
-    if not tc then return end  
-    local c=e:GetHandler()
-    local zone=0
-    local g=e:GetLabelObject()
-    local stzone=0
-    local pz1 = (c == Duel.GetFieldCard(tp, LOCATION_PZONE, 0))
-	local pz2 = (c == Duel.GetFieldCard(tp, LOCATION_PZONE, 1))
-    local seq1=Duel.GetFieldCard(tp,LOCATION_MZONE,0)
-    local seq2=Duel.GetFieldCard(tp,LOCATION_MZONE,1)
-    local seq3=Duel.GetFieldCard(tp,LOCATION_MZONE,3)
-    local seq4=Duel.GetFieldCard(tp,LOCATION_MZONE,4) 
-    local STZ2=Duel.GetFieldCard(tp,LOCATION_SZONE,1)
-    local STZ4=Duel.GetFieldCard(tp,LOCATION_SZONE,3)
-    local opt=0
-     --Check Left Pzone
-		if pz1 and not STZ2 then stzone=1<<1 end
-		if pz2 and not STZ4 then stzone=1<<3 end
-		 -- Check Left Pzone
-	    if pz1 and not seq1 and seq2 then zone=1 end
-	    if pz1 and not seq1 and not seq2 then zone=1|2 end 
-	    if pz1 and seq1 and not seq2 then zone=2 end 
-	    -- Check Right Pzone
-	    if pz2 and not seq4 and seq3 then zone=16 end   
-	    if pz2 and not seq4 and not seq3 then zone=8|16 end   
-	    if pz2 and seq4 and not seq3 then zone=8 end 
-    --Group Case
-    if g:IsExists(s.schk,1,nil,e,tp,stzone) and g:IsExists(s.chk,1,nil,e,tp,zone) and (((pz1 and not seq1 and seq2 and not STZ2) or (pz1 and not seq2 and seq1 and not STZ2)) or ((pz2 and not seq3 and seq4 and not STZ4) or (pz2 and not seq4 and seq3 and not STZ4)) or
-
-    	((pz1 and not seq1 and not seq2 and not STZ2) or (pz2 and not seq3 and not seq4 and not STZ4))) then
-
-    	opt=Duel.SelectOption(tp,aux.Stringid(id,4),aux.Stringid(id,3))
-		opt=opt+1
-
-	--Spell/Trap Case
-    elseif g:IsExists(s.schk,1,nil,e,tp,stzone) and not ((pz1 and STZ2) or (pz2 and STZ4)) then 
-        opt=1
-
-    --Monster Case
-    elseif g:IsExists(s.chk,1,nil,e,tp,zone) and ((pz1 and seq1 and not seq2) or (pz1 and seq2 and not seq1) or (pz2 and seq3 and not seq4) or (pz2 and seq4 and not seq3)
-
-    	or ((pz1 and not seq1 and not seq2) or (pz2 and not seq1 and not seq2)) or ((pz1 and not seq1 and not seq2) or (pz2 and not seq1 and not seq2)))  then
-
-    	opt=2
-    end
-    if opt==1 then
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	    local tg=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.setfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,1,e:GetLabelObject(),e,tp,tc:GetCode()):GetFirst()
-	    if tg then
-	        Duel.MoveToField(tg,tp,tp,LOCATION_SZONE,POS_FACEDOWN,true,stzone)
-	        Duel.ConfirmCards(1-tp,tg)
-	        tg:SetStatus(STATUS_ACTIVATE_DISABLED,false)
-			tg:SetStatus(STATUS_SET_TURN,true)
-	        Duel.RaiseEvent(tg,EVENT_SSET,e,REASON_EFFECT,tp,tp,0)
-			-- Banish it if it leaves the field
-			local e1=Effect.CreateEffect(c)
-			e1:SetDescription(3300)
-			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)
-			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_CLIENT_HINT)
-			e1:SetReset(RESET_EVENT+RESETS_REDIRECT)
-			e1:SetValue(LOCATION_REMOVED)
-			tg:RegisterEffect(e1)
-	    end
-	    elseif opt==2 then
-	    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-	    local tg = Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.thfilter),tp,LOCATION_GRAVE+LOCATION_HAND,0,1,1,e:GetLabelObject(),e,tp,tc:GetCode()):GetFirst()  
-		if tg and Duel.SpecialSummonStep(tg,0,tp,tp,false,false,POS_FACEUP,zone) then
-			--Banish it if it leaves the field
-			local e1=Effect.CreateEffect(c)
-			e1:SetDescription(3300)
-			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)
-			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_CLIENT_HINT)
-			e1:SetReset(RESET_EVENT+RESETS_REDIRECT)
-			e1:SetValue(LOCATION_REMOVED)
-			tg:RegisterEffect(e1)
+function s.thop(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetCardFromCardID(e:GetLabel())
+	if not tc then return end
+	local c=e:GetHandler()
+	local g=e:GetLabelObject()
+	if not g:IsExists(s.chk,1,nil,e,tp,c) then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local tg=Duel.SelectMatchingCard(tp,aux.NecroValleyFilter(s.selfilter),tp,LOCATION_GRAVE|LOCATION_HAND,0,1,1,g,e,tp,tc:GetCode(),c):GetFirst()
+	if not tg then return end
+	if tg:IsMonster() then
+		local zone=Duel.GetColumnMZone(c,1,1,tp)
+		if Duel.SpecialSummonStep(tg,0,tp,tp,false,false,POS_FACEUP,zone) then
+			s.regbanish(c,tg)
 			Duel.SpecialSummonComplete()
 		end
+	else
+		local stzone=Duel.GetColumnSZone(c,1,1,tp)
+		Duel.MoveToField(tg,tp,tp,LOCATION_SZONE,POS_FACEDOWN,true,stzone)
+		Duel.ConfirmCards(1-tp,tg)
+		tg:SetStatus(STATUS_ACTIVATE_DISABLED,false)
+		tg:SetStatus(STATUS_SET_TURN,true)
+		Duel.RaiseEvent(tg,EVENT_SSET,e,REASON_EFFECT,tp,tp,0)
+		s.regbanish(c,tg)
 	end
 end
-
-
-
 
 function s.adfilter(c)
 	return c:IsType(TYPE_RITUAL) and c:IsAbleToHand() and (c:IsSetCard(0x718) or c:IsSetCard(0x719))
@@ -257,7 +168,6 @@ function s.adop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.ConfirmCards(1-tp,g)
 	end
 end
-
 
 function s.efcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
@@ -285,9 +195,6 @@ function s.efop(e,tp,eg,ep,ev,re,r,rp)
 	rc:RegisterFlagEffect(0,RESET_EVENT+RESETS_STANDARD,EFFECT_FLAG_CLIENT_HINT,1,0,aux.Stringid(id,2))
 end
 
-
-
-
 function s.discon(e,tp,eg,ep,ev,re,r,rp)
 	local a=Duel.GetAttacker()
 	local d=a:GetBattleTarget()
@@ -312,7 +219,7 @@ function s.disop(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetCode(EFFECT_DISABLE_EFFECT)
 		e2:SetValue(RESET_TURN_SET)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD_EXC_GRAVE)
-		tc:RegisterEffect(e2)	
+		tc:RegisterEffect(e2)
 		if tc:IsType(TYPE_TRAPMONSTER) then
 			local e3=Effect.CreateEffect(e:GetHandler())
 			e3:SetType(EFFECT_TYPE_SINGLE)

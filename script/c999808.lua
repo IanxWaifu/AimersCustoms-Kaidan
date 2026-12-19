@@ -98,7 +98,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
     end
     local e1=Effect.CreateEffect(e:GetHandler())
     e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-    e1:SetCode(EVENT_ASTRAL_SHIFT)
+    e1:SetCode(EVENT_ASTRALIZE)
     e1:SetCondition(s.setcon)
     e1:SetOperation(s.setop)
     e1:SetReset(RESET_CHAIN)

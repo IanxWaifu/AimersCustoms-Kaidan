@@ -1,6 +1,6 @@
 --Scripted by IanxWaifu
 --Voltaic Vanguard, Rovarik
-local s, id = GetID()
+local s,id=GetID()
 Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--special summon faceup
@@ -35,34 +35,55 @@ function s.initial_effect(c)
     local e4=e3:Clone()
     e4:SetCode(EVENT_SSET)
     c:RegisterEffect(e4)
+
     --Same Column Destroy
 	local e5=Effect.CreateEffect(c)
 	e5:SetDescription(aux.Stringid(id,2))
 	e5:SetCategory(CATEGORY_DESTROY)
 	e5:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e5:SetCode(EVENT_CHANGE_POS)
-	e5:SetProperty(EFFECT_FLAG_DELAY)
+	e5:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_SET_AVAILABLE)
 	e5:SetCountLimit(1,{id,1})
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetCondition(s.cgcon)
+	e5:SetCondition(s.cgcon3)
 	e5:SetTarget(s.cgtg)
 	e5:SetOperation(s.cgop)
 	c:RegisterEffect(e5)
 	local e6=e5:Clone()
     e6:SetCode(EVENT_SPSUMMON_SUCCESS)
-    e6:SetCondition(s.cgcon2)
+    e6:SetCondition(s.cgcon4)
     c:RegisterEffect(e6)
-    --destroy replace
+
+
+        --Pend Place
 	local e7=Effect.CreateEffect(c)
-	e7:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
-	e7:SetCode(EFFECT_DESTROY_REPLACE)
-	e7:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e7:SetDescription(aux.Stringid(id,3))
+	e7:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e7:SetCode(EVENT_CHANGE_POS)
+	e7:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_SET_AVAILABLE)
+	e7:SetCountLimit(1,{id,2})
 	e7:SetRange(LOCATION_MZONE)
-	e7:SetTarget(s.reptg)
-	e7:SetOperation(s.repop)
-	e7:SetValue(function(e,c) return s.repfilter(c,e:GetHandlerPlayer()) end)
+	e7:SetCondition(s.cgcon)
+	e7:SetTarget(s.pctg)
+	e7:SetOperation(s.pcop)
 	c:RegisterEffect(e7)
-	aux.GlobalCheck(s,function()
+	local e8=e7:Clone()
+    e8:SetCode(EVENT_SPSUMMON_SUCCESS)
+    e8:SetCondition(s.cgcon2)
+    c:RegisterEffect(e8)
+
+
+    --destroy replace
+	local e9=Effect.CreateEffect(c)
+	e9:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
+	e9:SetCode(EFFECT_DESTROY_REPLACE)
+	e9:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e9:SetRange(LOCATION_MZONE)
+	e9:SetTarget(s.reptg)
+	e9:SetOperation(s.repop)
+	e9:SetValue(function(e,c) return s.repfilter(c,e:GetHandlerPlayer()) end)
+	c:RegisterEffect(e9)
+--[[	aux.GlobalCheck(s,function()
 		local ge1=Effect.CreateEffect(c)
 		ge1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 		ge1:SetCode(EVENT_CHANGE_POS)
@@ -77,7 +98,7 @@ function s.initial_effect(c)
 		ge2:SetTarget(s.gtg_tg)
 		ge2:SetOperation(s.gtg_op)
 		Duel.RegisterEffect(ge2,0)
-	end)
+	end)--]]
 end
  
 s.listed_names = {id}
@@ -188,6 +209,32 @@ function s.cgop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.HintSelection(g)
 		Duel.Destroy(g,REASON_EFFECT)
 	end
+end
+--Pendlulum Place
+function s.pcfilter(c)
+    return c:IsSetCard(SET_VOLTAIC) and c:IsType(TYPE_PENDULUM) and not c:IsForbidden()
+end
+function s.pctg(e,tp,eg,ep,ev,re,r,rp,chk)
+    if chk==0 then return (Duel.CheckLocation(tp,LOCATION_PZONE,0) or Duel.CheckLocation(tp,LOCATION_PZONE,1))
+        and Duel.IsExistingMatchingCard(s.pcfilter,tp,LOCATION_DECK,0,1,nil) end
+end
+function s.pcop(e,tp,eg,ep,ev,re,r,rp)
+    local c=e:GetHandler()
+    if not Duel.CheckLocation(tp,LOCATION_PZONE,0) and not Duel.CheckLocation(tp,LOCATION_PZONE,1) then return end
+    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
+    local g=Duel.SelectMatchingCard(tp,s.pcfilter,tp,LOCATION_DECK,0,1,1,nil)
+    if #g>0 then
+        Duel.MoveToField(g:GetFirst(),tp,tp,LOCATION_PZONE,POS_FACEUP,true)
+    end
+end
+
+function s.cgcon3(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	return ((c:GetPreviousPosition() & POS_FACEDOWN) == 0) and c:IsFacedown()
+end
+function s.cgcon4(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	return c:IsPosition(POS_FACEDOWN_DEFENSE)
 end
 
 

@@ -16,7 +16,16 @@ function s.initial_effect(c)
 	e1:SetOperation(s.spop)
 	c:RegisterEffect(e1)
 	Duel.AddCustomActivityCounter(id,ACTIVITY_SPSUMMON,s.counterfilter)
-	--Extra Material
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_SINGLE)
+	e2:SetCode(EFFECT_USE_AS_EXMATERIAL)
+	e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE+EFFECT_FLAG_CANNOT_DISABLE)
+	e2:SetRange(LOCATION_REMOVED)     -- from banishment
+	e2:SetValue(LOCATION_DECK)        -- shuffles to Deck
+	e2:SetTarget(s.exmatcon)
+	e2:SetCountLimit(1,{id,1})
+	c:RegisterEffect(e2)
+--[[	--Extra Material
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD)
 	e2:SetRange(LOCATION_REMOVED)
@@ -31,12 +40,17 @@ function s.initial_effect(c)
 	end
 	if s.flagmap[c]==nil then
 		s.flagmap[c] = {}
-	end
+	end--]]
 end
 
 s.listed_names={id}
 s.listed_series={SET_DEATHRALL,SET_LEGION_TOKEN}
 
+--ex material "Deathrall" only
+function s.exmatcon(e,mc,sc,sumtype,tp)
+	return sumtype&SUMMON_TYPE_LINK==SUMMON_TYPE_LINK
+		and sc and sc:IsSetCard(SET_DEATHRALL)
+end
 --Sp Summon Checks
 function s.counterfilter(c)
 	return c:IsSetCard(SET_LEGION_TOKEN) or c:IsSetCard(SET_DEATHRALL)

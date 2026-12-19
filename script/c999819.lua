@@ -1,10 +1,9 @@
 --Novalxon Epochira
 --Scripted by Aimer
 local s,id=GetID()
-Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-	--Apply Astral Shift
-	Aimer.AddAstralShift(c)
+	--Apply the Astral typing / slide procedure
+	Astral.AddProcedure(c)
 	--Set this card from your banishment
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,1))
@@ -22,7 +21,7 @@ function s.initial_effect(c)
     e2:SetCode(EVENT_FREE_CHAIN)
     e2:SetRange(LOCATION_MZONE)
     e2:SetCountLimit(1,{id,1})
-    e2:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0 end)
+    e2:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return e:GetHandler():GetAstralayCount()==0 end)
     e2:SetCost(s.applycost)
     e2:SetTarget(s.applytg)
     e2:SetOperation(s.applyop)
@@ -40,7 +39,7 @@ function s.initial_effect(c)
     e5:SetDescription(aux.Stringid(id,5))
     e5:SetType(EFFECT_TYPE_IGNITION)
     e5:SetRange(LOCATION_MZONE)
-	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
+	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET,EFFECT_FLAG2_ASTRAL)
 	e5:SetCountLimit(1)
 	e5:SetCondition(s.tfcon)
     e5:SetTarget(s.tftg)
@@ -67,7 +66,7 @@ end
 
 --cannot battle target
 function s.atlimit(e,c)
-	return c:IsFaceup() and c:GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)>0
+	return c:IsFaceup() and c:GetAstralayCount()>0
 end
 
 function s.applycost(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -176,7 +175,7 @@ end
 
 --Astral Effect
 function s.tfcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==1
+	return e:GetHandler():GetAstralayCount()>0
 end
 function s.ttfilter(c,tp)
     return c:IsSpellTrap() and (c:IsType(TYPE_CONTINUOUS) or c:IsType(TYPE_FIELD)) and not c:IsForbidden() and c:CheckUniqueOnField(tp) and c:IsSetCard(SET_NOVALXON)
@@ -201,7 +200,7 @@ function s.tfop(e,tp,eg,ep,ev,re,r,rp)
     else
         Duel.MoveToField(tc,tp,tp,LOCATION_SZONE,POS_FACEUP,true)
     end
-    Duel.RaiseSingleEvent(e:GetHandler(),EVENT_ASTRAL_EFFECT_PROC,e,0,0,0,0)
-	e:GetHandler():RegisterFlagEffect(REGISTER_FLAG_ASTRAL_STATE,RESET_EVENT+RESET_TODECK|RESET_TOHAND|RESET_TEMP_REMOVE|RESET_REMOVE|RESET_TOGRAVE|RESET_TURN_SET,0,0)
+	--Rotate the stack (and end it once every member has used its effect)
+	Astral.Swap(e:GetHandler())
 end
 

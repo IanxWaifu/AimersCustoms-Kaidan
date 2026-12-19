@@ -3,8 +3,8 @@
 local s, id = GetID()
 Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-    --[[Pendulum.AddProcedure(c, false)--]]
-    Aimer.AddVoltaicPendProcedure(c,reg,aux.Stringid(id,0))
+    Pendulum.AddProcedure({handler=c,positions=POS_FACEUP+POS_FACEDOWN_DEFENSE,posfilter=function(tc) return tc:IsSetCard(SET_VOLTAIC) end,})
+    --[[Aimer.AddVoltaicPendProcedure(c,reg,aux.Stringid(id,0))--]]
     -- Remain on Field
     local e3=Effect.CreateEffect(c)
     e3:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_SINGLE)

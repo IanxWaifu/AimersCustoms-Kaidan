@@ -59,7 +59,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	e1:SetTarget(function(e,tc) return not tc:IsSetCard(SET_GENOSYNX) end)
 	e1:SetReset(RESET_PHASE|PHASE_END)
 	Duel.RegisterEffect(e1,tp)
-	aux.RegisterClientHint(c,nil,tp,1,0,aux.Stringid(id,2),nil)
+	--[[aux.RegisterClientHint(c,nil,tp,1,0,aux.Stringid(id,2),nil)--]]
 end
 function s.tgfilter(c)
 	return c:IsSetCard(SET_GENOSYNX) and c:IsAbleToGrave() and not c:IsCode(id)

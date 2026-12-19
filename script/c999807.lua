@@ -1,10 +1,9 @@
 --Novalxon Prismel
 --Scripted by Aimer
 local s,id=GetID()
-Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-	--Apply Astral Shift
-	Aimer.AddAstralShift(c)
+	--Apply the Astral typing / slide procedure
+	Astral.AddProcedure(c)
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SPECIAL_SUMMON)
@@ -12,7 +11,7 @@ function s.initial_effect(c)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetCountLimit(1,id)
-	e1:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return Duel.IsMainPhase() and e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0 end)
+	e1:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return Duel.IsMainPhase() and e:GetHandler():GetAstralayCount()==0 end)
 	e1:SetTarget(s.thtg)
 	e1:SetOperation(s.thop)
 	c:RegisterEffect(e1)
@@ -30,7 +29,7 @@ function s.initial_effect(c)
 	e5:SetCategory(CATEGORY_DRAW)
 	e5:SetType(EFFECT_TYPE_IGNITION)
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
+	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET,EFFECT_FLAG2_ASTRAL)
 	e5:SetCountLimit(1)
 	e5:SetCondition(s.rtcon)
 	e5:SetTarget(s.rttg)
@@ -39,7 +38,6 @@ function s.initial_effect(c)
 end
 s.listed_series={SET_NOVALXON}
 s.listed_names={id}
-s.astral_shift={id}
 
 function s.extratg(c)
 	if c:GetFlagEffect(id)>0 then return false end
@@ -65,7 +63,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local tc=Duel.SelectMatchingCard(tp,s.cfilter,tp,LOCATION_MZONE,0,1,1,c):GetFirst()
 	local AstralCheck=false
-	if tc and tc:GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)>0 then
+	if tc and tc:GetAstralayCount()>0 then
 		AstralCheck=true
 	end
 	if tc and Duel.SendtoHand(tc,nil,REASON_EFFECT)>0 and tc:IsLocation(LOCATION_HAND) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0 then
@@ -87,24 +85,24 @@ end
 
 --Astral Effect
 function s.rtcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==1
+	return e:GetHandler():GetAstralayCount()>0
 end
 
 function s.rttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
-	local oc=e:GetHandler():GetOverlayCount()
+	local oc=c:GetAstralayCount()
 	if chk==0 then return oc>0 and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,c) end
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_ONFIELD)
 end
 function s.rtop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local oc=e:GetHandler():GetOverlayCount()
+	local oc=c:GetAstralayCount()
 	if oc<=0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local g=Duel.SelectMatchingCard(tp,Card.IsAbleToHand,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,oc,c)
 	if #g>0 then
 		Duel.SendtoHand(g,nil,REASON_EFFECT)
 	end
-	Duel.RaiseSingleEvent(e:GetHandler(),EVENT_ASTRAL_EFFECT_PROC,e,0,0,0,0)
-	e:GetHandler():RegisterFlagEffect(REGISTER_FLAG_ASTRAL_STATE,RESET_EVENT+RESET_TODECK|RESET_TOHAND|RESET_TEMP_REMOVE|RESET_REMOVE|RESET_TOGRAVE|RESET_TURN_SET,0,0)
+	--Rotate the stack (and end it once every member has used its effect)
+	Astral.Swap(e:GetHandler())
 end

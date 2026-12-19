@@ -122,13 +122,15 @@ function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
 			local e2=e1:Clone()
 			e2:SetCode(EFFECT_SET_DEFENSE)
 			tc:RegisterEffect(e2)
-			local g3=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_HAND+LOCATION_GRAVE,0,nil,e,tp)
-			if Duel.Remove(g,POS_FACEUP,REASON_COST)~=0 and #g3>0 and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then 
-			Duel.BreakEffect()
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local dg=g3:Select(tp,1,1,nil)
-			Duel.SpecialSummon(dg,0,tp,tp,false,false,POS_FACEUP_DEFENSE)
-		end
+			if Duel.Remove(g,POS_FACEUP,REASON_COST)~=0 then
+				local g3=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.spfilter),tp,LOCATION_HAND+LOCATION_GRAVE,0,nil,e,tp)
+				if #g3>0 and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
+					Duel.BreakEffect()
+					Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+					local dg=g3:Select(tp,1,1,nil)
+					Duel.SpecialSummon(dg,0,tp,tp,false,false,POS_FACEUP_DEFENSE)
+				end
+			end
 		return true
 	else return false end
 end

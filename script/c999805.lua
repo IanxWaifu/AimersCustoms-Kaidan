@@ -1,22 +1,24 @@
 --Novalxon Sovereign Anomalith
 --Scripted by Aimer
 local s,id=GetID()
-Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Must be properly summoned before reviving
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
 	--Special summon procedure (from extra deck)
+	--QPROC: an event-driven Special Summon PROCEDURE, not a trigger effect. It
+	--starts no chain (so it cannot be responded to or negated) and is not offered
+	--from the idle menu — the window opens the instant EVENT_ASTRALIZE_END fires,
+	--lists every eligible QPROC card, and is cancellable (right-click declines).
+	--Inherently one per event.
 	local e1=Effect.CreateEffect(c)
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
-	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
-	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE+EFFECT_FLAG_CANNOT_NEGATE+EFFECT_FLAG_CANNOT_DISABLE)
-	e1:SetCode(EVENT_ASTRAL_SHIFT_END)
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_QPROC)
+	e1:SetCode(EVENT_ASTRALIZE_END)
+	e1:SetProperty(EFFECT_FLAG_UNCOPYABLE)
 	e1:SetRange(LOCATION_EXTRA)
 	e1:SetCountLimit(1,id)
 	e1:SetCondition(s.selfspcon)
-	e1:SetCost(s.selfcost)
-	e1:SetTarget(s.selfsptg)
 	e1:SetOperation(s.selfspop)
 	c:RegisterEffect(e1)
 	--Set up to 2 "Novalxon" Spell/Traps from GY or Banishment
@@ -77,7 +79,7 @@ end
 
 --Special Summon Limit
 function s.splimit(e,c,sump,sumtype,sumpos,targetp,se)
-	return not c==e:GetHandler()
+	return c~=e:GetHandler()
 end
 
 function s.selfsptg(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -88,11 +90,10 @@ function s.selfsptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0)
 end
 
+--QPROC operation: the core's summon-rule already put this card on the field, so
+--this is where any ON-SUMMON procedure work would go. The old chain-based version
+--called Duel.SpecialSummon here; doing that now would summon it twice.
 function s.selfspop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	if c:IsRelateToEffect(e) then
-		Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)
-	end
 end
 
 --Set up to 2
@@ -225,6 +226,7 @@ function s.distg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 
 function s.disop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
 	local g=eg:Filter(s.disfilter,nil,tp):Filter(Card.IsRelateToEffect,nil,e)
 	local dg=Duel.GetMatchingGroup(s.scfilter,tp,LOCATION_ONFIELD+LOCATION_HAND,0,nil)
 	if #g>#dg then return end

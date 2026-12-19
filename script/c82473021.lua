@@ -36,10 +36,10 @@ function s.initial_effect(c)
     c:RegisterEffect(e2)
     local e3=e2:Clone()
     e3:SetCode(EVENT_SPSUMMON_SUCCESS)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(e3)
     local e4=e2:Clone()
     e4:SetCode(EVENT_FLIP)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(e4)
     -- Track opponent activations this turn
 	if not s.global_check then
 	    s.global_check=true

@@ -129,21 +129,7 @@ function s.ctrlop(e,tp,eg,ep,ev,re,r,rp)
 	local c2=Duel.GetFieldCard(1-tp,LOCATION_FZONE,0)
 	if not c1 or not c2 then return end
 	if not s.ctrlfilter(c1) or not s.ctrlfilter(c2) then return end
-	-- store owners + positions
-	local p1=c1:GetControler()
-	local p2=c2:GetControler()
-	local pos1=c1:GetPosition()
-	local pos2=c2:GetPosition()
-	-- store original sequences (important for engine consistency)
-	local seq1=c1:GetSequence()
-	local seq2=c2:GetSequence()
-	-- remove both field spells safely
-	Duel.Remove(c1,POS_FACEUP,REASON_EFFECT)
-	Duel.Remove(c2,POS_FACEUP,REASON_EFFECT)
-	Duel.BreakEffect()
-	-- swap re-placement
-	Duel.MoveToField(c1,p1,p2,LOCATION_FZONE,pos1,true)
-	Duel.MoveToField(c2,p2,p1,LOCATION_FZONE,pos2,true)
+	local res=Duel.SwapControlST(c1,c2)
 end
 
 

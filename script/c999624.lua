@@ -4,7 +4,7 @@ local s, id = GetID()
 Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	Aimer.AddLinkProcedureDeathrall(c,s.sfilter1,2,99,s.lcheck)
+	Link.AddProcedure(c,s.sfilter1,2,99,s.lcheck)
 	--ED Summon token
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))

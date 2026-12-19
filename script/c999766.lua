@@ -135,24 +135,31 @@ end
 function s.rmop(e,tp,eg,ep,ev,re,r,rp)
     local g=Duel.GetTargetCards(e)
     if #g==0 then return end
-    if Duel.Remove(g,POS_FACEUP,REASON_EFFECT+REASON_TEMPORARY)>0 then
-        local rmg=Duel.GetOperatedGroup()
-        g=g:Filter(Card.IsLocation,nil,LOCATION_REMOVED)
-        g:KeepAlive()
-        for tc in aux.Next(g) do
-            tc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1)
-        end
-        local e1=Effect.CreateEffect(e:GetHandler())
-        e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-        e1:SetCode(EVENT_PHASE+PHASE_END)
-        e1:SetLabelObject(g)
-        e1:SetCountLimit(1)
-        e1:SetLabel(Duel.GetTurnCount())
-        e1:SetReset(RESET_PHASE+PHASE_END)
-        e1:SetCondition(s.retcon)
-        e1:SetOperation(s.retop)
-        Duel.RegisterEffect(e1,tp)
+    local g1=g:Filter(Card.IsFaceup,nil)
+    local g2=g:Filter(Card.IsFacedown,nil)
+    if #g1>0 then
+        Duel.Remove(g1,POS_FACEUP,REASON_EFFECT+REASON_TEMPORARY)
     end
+    if #g2>0 then
+        Duel.Remove(g2,POS_FACEDOWN,REASON_EFFECT+REASON_TEMPORARY)
+    end
+    local rmg=Duel.GetOperatedGroup()
+    g=g:Filter(Card.IsLocation,nil,LOCATION_REMOVED)
+    if #g==0 then return end
+    g:KeepAlive()
+    for tc in aux.Next(g) do
+        tc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1)
+    end
+    local e1=Effect.CreateEffect(e:GetHandler())
+    e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+    e1:SetCode(EVENT_PHASE+PHASE_END)
+    e1:SetLabelObject(g)
+    e1:SetCountLimit(1)
+    e1:SetLabel(Duel.GetTurnCount())
+    e1:SetReset(RESET_PHASE+PHASE_END)
+    e1:SetCondition(s.retcon)
+    e1:SetOperation(s.retop)
+    Duel.RegisterEffect(e1,tp)
 end
 
 --Return next turn

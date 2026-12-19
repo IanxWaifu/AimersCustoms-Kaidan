@@ -1,10 +1,9 @@
 --Novalxon Chronosia
---Scripted by Aimer
+--Scripted by Aimer (Astral proc updated for the Kaidan core mechanic)
 local s,id=GetID()
-Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-	--Apply Astral Shift
-	Aimer.AddAstralShift(c)
+	--Apply the Astral typing / slide procedure (replaces Aimer.AddAstralShift)
+	Astral.AddProcedure(c)
 	--Special Summon 1 "Novalxon" monster from your hand or banishment
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -16,7 +15,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.sptg)
 	e1:SetOperation(s.spop)
 	c:RegisterEffect(e1)
-	--2 Summoned Simultaneously
+	--2 Summoned Simultaneously -> slide zones (triggers the Astral shift/stack)
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
@@ -29,13 +28,13 @@ function s.initial_effect(c)
 	e2:SetTarget(s.seqtg)
 	e2:SetOperation(s.seqop)
 	c:RegisterEffect(e2)
-	--ASTRAL STATE-- Send 1 "Novalxon" from Deck to GY
+	--ASTRAL STATE-- Send 1 "Novalxon" from Deck to GY, then rotate the stack.
 	local e5=Effect.CreateEffect(c)
 	e5:SetDescription(aux.Stringid(id,2))
 	e5:SetCategory(CATEGORY_TOGRAVE)
 	e5:SetType(EFFECT_TYPE_IGNITION)
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
+	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET,EFFECT_FLAG2_ASTRAL)
 	e5:SetCountLimit(1)
 	e5:SetCondition(s.tgcon)
 	e5:SetTarget(s.tgtg)
@@ -44,7 +43,6 @@ function s.initial_effect(c)
 end
 s.listed_series={SET_NOVALXON}
 s.listed_names={id}
-s.astral_shift={id}
 
 function s.cfilter(c,e,tp)
 	return (c:IsLocation(LOCATION_HAND) or c:IsFaceup()) and c:IsAbleToRemove() and c:IsSetCard(SET_NOVALXON)
@@ -111,17 +109,13 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 
-
-
-
-
-
---Change Zones
+--Change Zones (slide)
 function s.zfilter(c,tp)
 	return c:IsSetCard(SET_NOVALXON) and c:IsFaceup() and c:IsControler(tp) and c:IsMonster()
 end
 function s.seqcon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.zfilter,2,nil,tp) and e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0
+	-- Two Novalxons just hit the field and this one isn't already a stacked Astral.
+	return eg:IsExists(s.zfilter,2,nil,tp) and e:GetHandler():GetAstralayCount()==0
 end
 function s.seqfilter(c)
 	local tp=c:GetControler()
@@ -153,9 +147,10 @@ function s.seqop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.MoveSequence(tc,math.log(Duel.SelectDisableField(tp,1,p1,p2,0),2)-i)
 end
 
---Astral Effect
+--Astral State effect
 function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==1
+	-- Usable while this is the active top of an Astral stack.
+	return e:GetHandler():GetAstralayCount()>0
 end
 function s.tgfilter(c)
 	return c:IsSetCard(SET_NOVALXON) and c:IsAbleToGrave()
@@ -165,11 +160,12 @@ function s.tgtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)
 end
 function s.tgop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
 	local g=Duel.SelectMatchingCard(tp,s.tgfilter,tp,LOCATION_DECK,0,1,1,nil)
 	if #g>0 then
 		Duel.SendtoGrave(g,REASON_EFFECT)
 	end
-	Duel.RaiseSingleEvent(e:GetHandler(),EVENT_ASTRAL_EFFECT_PROC,e,0,0,0,0)
-	e:GetHandler():RegisterFlagEffect(REGISTER_FLAG_ASTRAL_STATE,RESET_EVENT+RESET_TODECK|RESET_TOHAND|RESET_TEMP_REMOVE|RESET_REMOVE|RESET_TOGRAVE|RESET_TURN_SET,0,0)
+	-- Rotate the stack: this monster drops to the bottom, the one beneath it rises.
+	Astral.SwapOrEnd(c)
 end

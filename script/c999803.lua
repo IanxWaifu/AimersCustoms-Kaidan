@@ -1,10 +1,9 @@
 --Novalxon Magellani
 --Scripted by Aimer
 local s,id=GetID()
-Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
-	--Apply Astral Shift
-	Aimer.AddAstralShift(c)
+	--Apply the Astral typing / slide procedure
+	Astral.AddProcedure(c)
 	--Search
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -29,7 +28,7 @@ function s.initial_effect(c)
 	e4:SetType(EFFECT_TYPE_IGNITION)
 	e4:SetRange(LOCATION_HAND+LOCATION_MZONE)
 	e4:SetCountLimit(1,{id,1})
-	e4:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0 end)
+	e4:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return e:GetHandler():GetAstralayCount()==0 end)
 	e4:SetCost(aux.bfgcost)
 	e4:SetTarget(s.sptg)
 	e4:SetOperation(s.spop)
@@ -40,7 +39,7 @@ function s.initial_effect(c)
 	e5:SetCategory(CATEGORY_TOGRAVE)
 	e5:SetType(EFFECT_TYPE_IGNITION)
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET)
+	e5:SetProperty(EFFECT_FLAG_NO_TURN_RESET,EFFECT_FLAG2_ASTRAL)
 	e5:SetCountLimit(1)
 	e5:SetCondition(s.secon)
 	e5:SetTarget(s.setg)
@@ -49,7 +48,6 @@ function s.initial_effect(c)
 end
 s.listed_series={SET_NOVALXON}
 s.listed_names={id}
-s.astral_shift={id}
 
 function s.filter(c)
 	return c:IsSetCard(SET_NOVALXON) and c:IsSpellTrap() and c:IsAbleToHand()
@@ -106,7 +104,7 @@ end
 
 --Astral Effect
 function s.secon(e,tp,eg,ep,ev,re,r,rp)
-	return e:GetHandler():GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==1
+	return e:GetHandler():GetAstralayCount()>0
 end
 function s.spcfilter(c)
 	return c:IsMonster() and c:IsAbleToGrave()
@@ -125,6 +123,6 @@ function s.seop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.HintSelection(g)
 		Duel.SendtoGrave(g,REASON_EFFECT)
 	end
-	Duel.RaiseSingleEvent(e:GetHandler(),EVENT_ASTRAL_EFFECT_PROC,e,0,0,0,0)
-	e:GetHandler():RegisterFlagEffect(REGISTER_FLAG_ASTRAL_STATE,RESET_EVENT+RESET_TODECK|RESET_TOHAND|RESET_TEMP_REMOVE|RESET_REMOVE|RESET_TOGRAVE|RESET_TURN_SET,0,0)
+	--Rotate the stack (and end it once every member has used its effect)
+	Astral.Swap(e:GetHandler())
 end

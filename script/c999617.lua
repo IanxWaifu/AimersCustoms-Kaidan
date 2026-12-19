@@ -140,14 +140,12 @@ end
 -- Condition Filter and Groups
 function s.sefilter(c,e,tp)
     return c:IsCanBeSpecialSummoned(e,0,tp,false,false) and c:GetFlagEffect(id)>0 and 
-    (c:IsLocation(LOCATION_HAND) or c:IsLocation(LOCATION_GRAVE) or (c:IsLocation(LOCATION_REMOVED) and c:IsFaceup())
-    )
+    (c:IsLocation(LOCATION_HAND) or c:IsLocation(LOCATION_GRAVE) or (c:IsLocation(LOCATION_REMOVED) and c:IsFaceup()))
 end
 
 function s.sefilter2(c,e,tp)
     return c:IsRelateToEffect(e) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and c:GetFlagEffect(id)>0 and 
-    (c:IsLocation(LOCATION_HAND) or c:IsLocation(LOCATION_GRAVE) or (c:IsLocation(LOCATION_REMOVED) and c:IsFaceup())
-    )
+    (c:IsLocation(LOCATION_HAND) or c:IsLocation(LOCATION_GRAVE) or (c:IsLocation(LOCATION_REMOVED) and c:IsFaceup()))
 end
 
 function s.gycon(e,tp,eg,ep,ev,re,r,rp)

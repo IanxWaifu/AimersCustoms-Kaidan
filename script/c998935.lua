@@ -4,13 +4,15 @@ local s,id=GetID()
 function s.initial_effect(c)
 	--xyz summon
 	c:EnableReviveLimit()
-	--Special Summon Proc
+	--Special Summon Proc -- QPROC, fires the instant the 4th Ordinal completes
+	--the set (EVENT_CUSTOM+id, raised by s.checkop below), not a standing quick
+	--effect the player can hold and activate whenever all 4 happen to be true.
 	local e0=Effect.CreateEffect(c)
 	e0:SetDescription(aux.Stringid(id,0))
 	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE+EFFECT_FLAG_CANNOT_NEGATE+EFFECT_FLAG_CANNOT_DISABLE)
 	e0:SetCategory(CATEGORY_SPECIAL_SUMMON)
-	e0:SetType(EFFECT_TYPE_QUICK_O)
-	e0:SetCode(EVENT_FREE_CHAIN)
+	e0:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_QPROC)
+	e0:SetCode(EVENT_CUSTOM+id)
 	e0:SetRange(LOCATION_EXTRA)
 	e0:SetHintTiming(0,TIMING_END_PHASE)
 	e0:SetCountLimit(1,id)
@@ -92,28 +94,45 @@ end
 s.listed_series={0x12EC}
 s.listed_names={id}
 
+--Ordinal set tracking. ONE shared bitmask flag (Duel.MarkSetFlag, utility.lua)
+--instead of 4 separate hardcoded flag-effect IDs -- and, unlike the old version
+--(which just set flags for a later quick effect to poll), fires
+--EVENT_CUSTOM+id the INSTANT the 4th (final) bit completes the set.
+--EVENT_CUSTOM+id is this card's OWN unique event, scoped by its own passcode --
+--no coordination needed with any other card's custom event.
+--Duel.RaiseEvent immediately opens a QPROC window for whatever it just raised
+--(operations.cpp, verified directly) -- that IS the mechanism that turns "the
+--set completed" into "the Xyz Summon window opens right now".
+local KAIDAN_ORDINAL_SET_CODE=998970
 function s.checkop(e,tp,eg,ep,ev,re,r,rp)
-	local tc=eg:GetFirst()
-	local p1=false
-	local p2=false
-	local p3=false
-	local p4=false
+	local newmask=nil
 	for tc in aux.Next(eg) do
 		if tc:IsPreviousLocation(LOCATION_MZONE) then
-			if tc:IsCode(998920) then p1=true end
-			if tc:IsCode(998921) then p2=true end
-			if tc:IsCode(998922) then p3=true end
-			if tc:IsCode(998923) then p4=true end
+			local bit=nil
+			if tc:IsCode(998920) then bit=0x1
+			elseif tc:IsCode(998921) then bit=0x2
+			elseif tc:IsCode(998922) then bit=0x4
+			elseif tc:IsCode(998923) then bit=0x8 end
+			if bit then
+				newmask=Duel.MarkSetFlag(tp,KAIDAN_ORDINAL_SET_CODE,bit,RESET_PHASE+PHASE_END)
+			end
 		end
 	end
-	if p1 then Duel.RegisterFlagEffect(tp,998970,RESET_PHASE+PHASE_END,0,1) end
-	if p2 then Duel.RegisterFlagEffect(tp,998971,RESET_PHASE+PHASE_END,0,1) end
-	if p3 then Duel.RegisterFlagEffect(tp,998972,RESET_PHASE+PHASE_END,0,1) end
-	if p4 then Duel.RegisterFlagEffect(tp,998973,RESET_PHASE+PHASE_END,0,1) end
+	if newmask==0xF then
+		Duel.RaiseEvent(e:GetHandler(),EVENT_CUSTOM+id,e,0,tp,tp,0)
+	end
 end
 --Property Checks
-function s.xyzfilter(c,e,tp)
-    return (c:IsCode(998920) or c:IsCode(998921) or c:IsCode(998922) or c:IsCode(998923)) and c:IsMonster() and c:IsCanBeXyzMaterial(c,tp) and ((c:IsFaceup() and c:IsLocation(LOCATION_REMOVED+LOCATION_MZONE)) or c:IsLocation(LOCATION_HAND+LOCATION_GRAVE))
+function s.xyzfilter(c,e,tp,xyz)
+    --xyz = the Xyz monster (Andrometeor). IsCanBeXyzMaterial's FIRST arg must be
+    --the Xyz monster being summoned, NOT the candidate itself -- passing the
+    --candidate (c:IsCanBeXyzMaterial(c,tp)) asked "can this Ordinal be a material
+    --for ITSELF", which the core evaluated as false for the returned-to-hand
+    --Ordinals, so the material group came back EMPTY and the summon fizzled with
+    --nothing to select. When xyz is nil (the chk==0 existence pre-check, before a
+    --specific monster is in play) fall back to a plain nil scard, which only
+    --relaxes the per-monster material check for the existence test.
+    return (c:IsCode(998920) or c:IsCode(998921) or c:IsCode(998922) or c:IsCode(998923)) and c:IsMonster() and c:IsCanBeXyzMaterial(xyz,tp) and ((c:IsFaceup() and c:IsLocation(LOCATION_REMOVED+LOCATION_MZONE)) or c:IsLocation(LOCATION_HAND+LOCATION_GRAVE))
 end
 function s.rescon(checkfunc)
     return function(sg,e,tp,mg)
@@ -122,29 +141,47 @@ function s.rescon(checkfunc)
 end
 
 
-function s.xyztgEP(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then Duel.IsExistingMatchingCard(s.xyzfilter,tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_REMOVED+LOCATION_GRAVE,0,1,nil,e,tp) end
-	Duel.SetChainLimit(aux.FALSE)
-	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
+function s.xyztgEP(e,tp,eg,ep,ev,re,r,rp,chk,c,must,g,min,max)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.xyzfilter,tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_REMOVED+LOCATION_GRAVE,0,1,nil,e,tp,nil) end
+	--Interactive material selection. c is the Xyz monster (Andrometeor); it is
+	--threaded into s.xyzfilter as the `xyz` arg so IsCanBeXyzMaterial evaluates the
+	--candidate against the ACTUAL monster being summoned (see s.xyzfilter). Passing
+	--the candidate as its own scard made the group empty and the summon fizzle.
+	local sg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.xyzfilter),tp,LOCATION_HAND+LOCATION_REMOVED+LOCATION_GRAVE+LOCATION_MZONE,0,nil,e,tp,c)
+	local checkfunc=aux.PropertyTableFilter(Card.GetCode,998920,998921,998922,998923)
+	local og=aux.SelectUnselectGroup(sg,e,tp,1,4,s.rescon(checkfunc),1,tp,HINTMSG_CONFIRM,s.rescon(checkfunc))
+	if #og==0 then return false end
+	og:KeepAlive()
+	e:SetLabelObject(og)
+	return true
 end
 
 --Xyz Conditions
+--Defensive re-check, not the primary gate: the QPROC only ever runs because
+--EVENT_CUSTOM+id was raised, which s.checkop only does the instant the set is
+--already complete -- but re-verifying costs nothing and guards against this
+--same event code ever being raised from somewhere else in the future.
 function s.xyzconEP(e,tp,eg,ep,ev,re,r,rp)
-    return Duel.GetFlagEffect(tp,998970)>0 and Duel.GetFlagEffect(tp,998971)>0 and Duel.GetFlagEffect(tp,998972)>0 and Duel.GetFlagEffect(tp,998973)>0
+    return Duel.IsSetFlagComplete(tp,KAIDAN_ORDINAL_SET_CODE,0xF)
 end
 
 
 --Xyz Summon EP
-function s.xyzopEP(e,tp,eg,ep,ev,re,r,rp,c,og)
-    local c=e:GetHandler()
-    local sg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.xyzfilter),tp,LOCATION_HAND+LOCATION_REMOVED+LOCATION_GRAVE+LOCATION_MZONE,0,nil,e,tp)
-   	local checkfunc=aux.PropertyTableFilter(Card.GetCode,998920,998921,998922,998923)
-    local og=aux.SelectUnselectGroup(sg,e,tp,1,4,s.rescon(checkfunc),1,tp,HINTMSG_CONFIRM,s.rescon(checkfunc))
+--Retrieves the materials s.xyztgEP already selected and stores SetMaterial +
+--Overlay -- does NOT call Duel.SpecialSummon or c:CompleteProcedure() itself.
+--Both are handled by the core's OWN SpSummonRule pipeline once this Operation
+--returns (verified directly: case 15 sets STATUS_PROC_COMPLETE and case 4+
+--calls move_to_field automatically for every rule-based summon, singular or
+--group), matching every other rule-summon proc in this codebase (Fusion/
+--Synchro/Xyz/Link/Pendulum never call Duel.SpecialSummon from their own
+--Operation either) -- the OLD quick-effect version needed the manual calls
+--only because it bypassed this pipeline entirely.
+function s.xyzopEP(e,tp,eg,ep,ev,re,r,rp,c,must,g,min,max)
+    local og=e:GetLabelObject()
+    if not og then return end
     c:SetMaterial(og)
     Duel.RegisterFlagEffect(0,id+1,RESET_CHAIN,0,1)
     Duel.Overlay(c,og)
-    Duel.SpecialSummon(c,SUMMON_TYPE_XYZ,tp,tp,true,false,POS_FACEUP)
-    c:CompleteProcedure()
     Duel.ShuffleHand(tp)
 end
 

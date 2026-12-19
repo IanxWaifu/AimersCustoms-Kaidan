@@ -48,7 +48,7 @@ function s.setop(e,tp,eg,ep,ev,re,r,rp)
 end
 --from hand
 function s.actfilter(c)
-	return c:IsFaceup() and c:IsSetCard(SET_NOVALXON) and c:GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)>0
+	return c:IsFaceup() and c:IsSetCard(SET_NOVALXON) and c:GetAstralayCount()>0
 end
 function s.actcon(e)
 	return Duel.IsExistingMatchingCard(s.actfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD,0,1,nil)
@@ -73,7 +73,7 @@ function s.bpfilter(c,seqs)
 end
 
 function s.rmfilter(c)
-    return c:IsFaceup() and c:IsSetCard(SET_NOVALXON) and c:GetFlagEffect(REGISTER_FLAG_ASTRAL_STATE)==0
+    return c:IsFaceup() and c:IsSetCard(SET_NOVALXON) and c:GetAstralayCount()==0
 end
 function s.banop(e,tp,eg,ep,ev,re,r,rp)
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)

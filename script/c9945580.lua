@@ -71,7 +71,7 @@ function c9945580.intg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and c9945580.cfilter(chkc) end
 	if chk==0 then return Duel.IsExistingTarget(c9945580.cfilter,tp,LOCATION_MZONE,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-	Duel.SelectTarget(tp,c9945455.cfilter,tp,LOCATION_MZONE,0,1,1,nil)
+	Duel.SelectTarget(tp,c9945480.cfilter,tp,LOCATION_MZONE,0,1,1,nil)
 end
 function c9945580.inop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
