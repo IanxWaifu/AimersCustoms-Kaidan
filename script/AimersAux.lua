@@ -66,6 +66,8 @@ SET_KYOSHIN = 0x131C
 SET_EPITHEX = 0x91AC
 SET_GENOSYNX = 0x91CD
 SET_SYLVESTRIE = 0x2A0
+SET_GRYPHON = 0x302
+SET_MANTICORE = 0x303
 
 
 --Common used Flags
@@ -2735,4 +2737,36 @@ function Aimer.KyoshinLinkOperation(f,minc,maxc,specialchk)
                 g:DeleteGroup()
                 aux.DeleteExtraMaterialGroups(emt)
             end
+end
+
+--"Gryphon" card, including "Gryphon's Feather Duster"
+function Aimer.IsGryphon(c)
+    return c:IsSetCard(SET_GRYPHON) or c:IsCode(34370473)
+end
+
+--"Gryphon" Spell/Trap
+function Aimer.IsGryphonST(c)
+    return c:IsSpellTrap() and Aimer.IsGryphon(c)
+end
+
+--Controls both a Winged Beast and a Fiend monster
+function Aimer.GryphonPairCheck(tp)
+    return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsRace,RACE_WINGEDBEAST),tp,LOCATION_MZONE,0,1,nil)
+        and Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsRace,RACE_FIEND),tp,LOCATION_MZONE,0,1,nil)
+end
+
+--Destroyed on the field by card effect
+function Aimer.GryphonDesCon(e)
+    local c=e:GetHandler()
+    return c:IsReason(REASON_EFFECT) and c:IsPreviousLocation(LOCATION_ONFIELD)
+end
+
+--Destroyed by battle or card effect
+function Aimer.GryphonMonDesCon(e)
+    return e:GetHandler():IsReason(REASON_BATTLE|REASON_EFFECT)
+end
+
+--Card you controlled that was destroyed by battle or card effect
+function Aimer.GryphonDesFilter(c,tp)
+    return c:IsPreviousControler(tp) and c:IsPreviousLocation(LOCATION_ONFIELD) and c:IsReason(REASON_BATTLE|REASON_EFFECT)
 end
