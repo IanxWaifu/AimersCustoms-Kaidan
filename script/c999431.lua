@@ -94,39 +94,37 @@ end
 function s.attop(e, tp, eg, ep, ev, re, r, rp)
     local c = e:GetHandler()
     local removedCount = 0
-    while true do
-        local dg = Duel.GetMatchingGroup(s.attcountfilter, tp, LOCATION_MZONE, 0, nil)
-        local tg = dg:Select(tp, 1, 1, nil)
-        local tc = tg:GetFirst()
+    local dg = Duel.GetMatchingGroup(s.attcountfilter, tp, LOCATION_MZONE, 0, nil)
+    local chosen = {}
+    while #dg > 0 do
+        Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_FACEUP)
+        local tc = dg:Select(tp, 1, 1, nil):GetFirst()
+        dg:RemoveCard(tc)
+        Duel.HintSelection(tc)
         local attCount = Aimer.GetAttributeCount(tc)
-        
-        while attCount > 1 do
-            local quickatt = tc:GetAttribute()
-            -- Set the Divine attribute bit to 0
-            quickatt = quickatt & ~ATTRIBUTE_DIVINE
-            local att_to_lose = Duel.AnnounceAttribute(tp, 1, quickatt)
-            local e1 = Effect.CreateEffect(c)
-            e1:SetType(EFFECT_TYPE_SINGLE)
-            e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
-            e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-            e1:SetReset(RESET_EVENT + RESETS_STANDARD)
-            e1:SetValue(att_to_lose)
-            tc:RegisterEffect(e1)
-            Duel.AdjustInstantly(tc)
-            attCount = attCount - 1
-            removedCount = removedCount + 1
-            if attCount > 1 and not Duel.SelectYesNo(tp, aux.Stringid(id, 1)) then
-                break  -- Exit the loop if the player chooses to stop
-            end
-        end
-        
-        local fdg = Duel.GetMatchingGroup(s.attcountfilter, tp, LOCATION_MZONE, 0, nil)
-        if #fdg == 0 or not Duel.SelectYesNo(tp, aux.Stringid(id, 2)) then
-            break
-        end
+        -- Kaidan: min to max. Any number of additional Attributes, 1 always stays
+        local att_to_lose = Duel.AnnounceAttribute(tp, 1, attCount - 1, tc:GetAttribute())
+        table.insert(chosen, {tc, att_to_lose, attCount})
+        if #dg == 0 or not Duel.SelectYesNo(tp, aux.Stringid(id, 2)) then break end
     end
-    
-    s.PerformCardRemoval(tp, removedCount, e)
+    -- Every choice is made: all of them are removed together
+    for _, ch in ipairs(chosen) do
+        local tc = ch[1]
+        local e1 = Effect.CreateEffect(c)
+        e1:SetType(EFFECT_TYPE_SINGLE)
+        e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
+        e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+        e1:SetReset(RESET_EVENT + RESETS_STANDARD)
+        e1:SetValue(ch[2])
+        tc:RegisterEffect(e1)
+    end
+    for _, ch in ipairs(chosen) do
+        Duel.AdjustInstantly(ch[1])
+        removedCount = removedCount + ch[3] - Aimer.GetAttributeCount(ch[1])
+    end
+    if removedCount > 0 then
+        s.PerformCardRemoval(tp, removedCount, e)
+    end
 end
 
 function s.cfilter(c, tp)

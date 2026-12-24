@@ -84,28 +84,28 @@ function s.desop(e, tp, eg, ep, ev, re, r, rp)
     local g2 = Duel.GetMatchingGroup(Card.IsFaceup, tp, 0, LOCATION_ONFIELD, nil)
     if #g == 0 then return false end
     local removedCount = 0
+    local chosen = {}
     for tc in aux.Next(g) do
         local attCount = s.GetAttributeCount(tc)
-        while attCount > 1 do
-            local quickatt = tc:GetAttribute()
-            -- Set the Divine attribute bit to 0
-            quickatt = quickatt & ~ATTRIBUTE_DIVINE
-            Duel.HintSelection(tc)
-            local att_to_lose = Duel.AnnounceAttribute(tp, 1, quickatt)
-            local e1 = Effect.CreateEffect(c)
-            e1:SetType(EFFECT_TYPE_SINGLE)
-            e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
-            e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-            e1:SetReset(RESET_EVENT + RESETS_STANDARD)
-            e1:SetValue(att_to_lose)
-            tc:RegisterEffect(e1)
-            Duel.AdjustInstantly(tc)
-            attCount = attCount - 1
-            removedCount = removedCount + 1
-            if attCount == 1 then
-                break
-            end
-        end
+        Duel.HintSelection(tc)
+        -- Kaidan: all the additional Attributes at once, you choose which 1 stays
+        local att_to_lose = Duel.AnnounceAttribute(tp, attCount - 1, tc:GetAttribute())
+        table.insert(chosen, {tc, att_to_lose, attCount})
+    end
+    -- Every choice is made: all of them are removed together
+    for _, ch in ipairs(chosen) do
+        local tc = ch[1]
+        local e1 = Effect.CreateEffect(c)
+        e1:SetType(EFFECT_TYPE_SINGLE)
+        e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
+        e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+        e1:SetReset(RESET_EVENT + RESETS_STANDARD)
+        e1:SetValue(ch[2])
+        tc:RegisterEffect(e1)
+    end
+    for _, ch in ipairs(chosen) do
+        Duel.AdjustInstantly(ch[1])
+        removedCount = removedCount + ch[3] - s.GetAttributeCount(ch[1])
     end
     if removedCount > 0 then
         local dg = Duel.SelectMatchingCard(tp, Card.IsFaceup, tp, 0, LOCATION_ONFIELD, 1, removedCount, nil)

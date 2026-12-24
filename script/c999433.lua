@@ -133,34 +133,27 @@ end
 
 function s.attop(e, tp, eg, ep, ev, re, r, rp)
     local c = e:GetHandler()
-    local removedCount = 0
     local attCount = Aimer.GetAttributeCount(c)
     local g = Duel.GetMatchingGroup(s.attcountfilter, tp, LOCATION_EXTRA+LOCATION_DECK, 0, nil)
-    if #g>0 and attCount>1 then      
-	    while attCount > 1 do
-	        local quickatt = c:GetAttribute()
-	        -- Set the Divine attribute bit to 0
-	        quickatt = quickatt & ~ATTRIBUTE_DIVINE
-	        local att_to_lose = Duel.AnnounceAttribute(tp, 1, quickatt)
-	        local e1 = Effect.CreateEffect(c)
-	        e1:SetType(EFFECT_TYPE_SINGLE)
-	        e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
-	        e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-	        e1:SetReset(RESET_EVENT + RESETS_STANDARD)
-	        e1:SetValue(att_to_lose)
-	        c:RegisterEffect(e1)
-	        Duel.AdjustInstantly(c)
-	        attCount = attCount - 1
-	        removedCount = removedCount + 1
-	        if (attCount > 1 and not Duel.SelectYesNo(tp, aux.Stringid(id, 1))) or removedCount==#g then
-	            break  -- Exit the loop if the player chooses to stop
-	        end
-	    end
-	    local sg=aux.SelectUnselectGroup(g,e,tp,removedCount,removedCount,aux.dncheck,1,tp,HINTMSG_TOGRAVE)
-	    if #sg==removedCount then
-	    	Duel.SendtoGrave(sg,REASON_EFFECT)
-	    end
-	 end
+    -- No more Attributes than there are cards with different names to send
+    local maxCount = math.min(attCount - 1, g:GetClassCount(Card.GetCode))
+    if maxCount < 1 then return end
+    -- Kaidan: min to max. Any number of additional Attributes, 1 always stays
+    local att_to_lose = Duel.AnnounceAttribute(tp, 1, maxCount, c:GetAttribute())
+    local e1 = Effect.CreateEffect(c)
+    e1:SetType(EFFECT_TYPE_SINGLE)
+    e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
+    e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+    e1:SetReset(RESET_EVENT + RESETS_STANDARD)
+    e1:SetValue(att_to_lose)
+    c:RegisterEffect(e1)
+    Duel.AdjustInstantly(c)
+    local removedCount = attCount - Aimer.GetAttributeCount(c)
+    if removedCount < 1 then return end
+    local sg = aux.SelectUnselectGroup(g, e, tp, removedCount, removedCount, aux.dncheck, 1, tp, HINTMSG_TOGRAVE)
+    if #sg == removedCount then
+        Duel.SendtoGrave(sg, REASON_EFFECT)
+    end
 end
 
 function s.sumcon(e,tp,eg,ep,ev,re,r,rp)

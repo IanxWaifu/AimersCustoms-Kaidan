@@ -143,28 +143,19 @@ function s.attop(e, tp, eg, ep, ev, re, r, rp)
     local tc = Duel.GetFirstTarget()
     if not tc:IsRelateToEffect(e) or not tc:IsFaceup() or not Duel.IsPlayerCanDiscardDeck(tp, 1) then return end
     local attCount = s.GetAttributeCount(tc)
-    local removedCount = 0
-    while attCount > 1 do
-         local quickatt = tc:GetAttribute()
-        -- Set the Divine attribute bit to 0
-        quickatt = quickatt & ~ATTRIBUTE_DIVINE
-        -- Prompt the player to select an attribute to lose
-        local att_to_lose = Duel.AnnounceAttribute(tp, 1, quickatt)
-        local e1 = Effect.CreateEffect(c)
-        e1:SetType(EFFECT_TYPE_SINGLE)
-        e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
-        e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-        e1:SetReset(RESET_EVENT + RESETS_STANDARD)
-        e1:SetValue(att_to_lose)
-        tc:RegisterEffect(e1)
-        Duel.AdjustInstantly(tc)
-        attCount = attCount - 1
-        removedCount = removedCount + 1
-        if attCount == 1 or not Duel.SelectYesNo(tp, aux.Stringid(id, 2)) then
-            break
-        end
-    end
-    local newattCount = s.GetAttributeCount(tc)
+    if attCount <= 1 then return end
+    -- Kaidan: min to max. Any number of additional Attributes, 1 always stays
+    local att_to_lose = Duel.AnnounceAttribute(tp, 1, attCount - 1, tc:GetAttribute())
+    local e1 = Effect.CreateEffect(c)
+    e1:SetType(EFFECT_TYPE_SINGLE)
+    e1:SetCode(EFFECT_REMOVE_ATTRIBUTE)
+    e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+    e1:SetReset(RESET_EVENT + RESETS_STANDARD)
+    e1:SetValue(att_to_lose)
+    tc:RegisterEffect(e1)
+    Duel.AdjustInstantly(tc)
+    local removedCount = attCount - s.GetAttributeCount(tc)
+    if removedCount <= 0 then return end
     Duel.Hint(HINT_SELECTMSG, tp, HINTMSG_TOGRAVE)
     Duel.DiscardDeck(tp, removedCount*2, REASON_EFFECT)
     Duel.DiscardDeck(1 - tp, removedCount*2, REASON_EFFECT)
