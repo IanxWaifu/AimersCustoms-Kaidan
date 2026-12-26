@@ -78,7 +78,7 @@ function c13312.operation(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetReset(RESET_EVENT+0x1fe0000)
 		tc:RegisterEffect(e1)
 	end
-		local g=Duel.GetMatchingGroup(c13310.filter,tp,0,LOCATION_MZONE,nil)
+		local g=Duel.GetMatchingGroup(c13312.filter,tp,0,LOCATION_MZONE,nil)
 		if g:GetCount()>0 and tc:IsRelateToEffect(e) and Duel.SelectYesNo(tp,aux.Stringid(13310,2)) then 
 		Duel.BreakEffect()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)

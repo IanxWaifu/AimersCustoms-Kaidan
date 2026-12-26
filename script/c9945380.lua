@@ -1,6 +1,6 @@
 function c9945380.initial_effect(c)
 	--synchro summon
-	Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsSetCard,0x204f),1,1,Synchro.NonTuner(c9945280.syncfilter),1,99)
+	Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsSetCard,0x204f),1,1,Synchro.NonTuner(c9945380.syncfilter),1,99)
 	c:EnableReviveLimit()
 	--Remove Synchro
 	local e1=Effect.CreateEffect(c)

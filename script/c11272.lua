@@ -87,7 +87,7 @@ function c11272.splimfilter(c)
 	return c:IsSetCard(0x2BF2) or c:IsSetCard(0x2FA8)
 end
 function c11272.splimit(e,c,tp,sumtp,sumpos)
-	return not c11254.splimfilter(c) and bit.band(sumtp,SUMMON_TYPE_PENDULUM)==SUMMON_TYPE_PENDULUM
+	return not c11272.splimfilter(c) and bit.band(sumtp,SUMMON_TYPE_PENDULUM)==SUMMON_TYPE_PENDULUM
 end
 function c11272.condition(e,tp,eg,ep,ev,re,r,rp)
 	return tp==Duel.GetTurnPlayer() and Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>0

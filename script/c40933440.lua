@@ -103,7 +103,7 @@ function c40933440.filter(c,e,tp)
 	return c:IsSetCard(0x3052) and c:IsAbleToRemove()
 end
 function c40933440.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsControler(tp) and c40933435.filter(chkc)end
+	if chkc then return chkc:IsControler(tp) and c40933440.filter(chkc)end
 	if chk==0 then return Duel.IsExistingTarget(c40933440.filter,tp,LOCATION_GRAVE,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
 	local g=Duel.SelectTarget(tp,c40933440.filter,tp,LOCATION_GRAVE,0,1,3,nil)

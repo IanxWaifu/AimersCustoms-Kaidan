@@ -1,6 +1,6 @@
 function c9945375.initial_effect(c)
 	--synchro summon
-	Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsSetCard,0x204f),1,1,Synchro.NonTuner(c9945275.syncfilter),1,99)
+	Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsSetCard,0x204f),1,1,Synchro.NonTuner(c9945375.syncfilter),1,99)
 	c:EnableReviveLimit()
 	--negate activate
 	local e1=Effect.CreateEffect(c)
