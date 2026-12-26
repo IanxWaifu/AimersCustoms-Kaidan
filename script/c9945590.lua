@@ -61,6 +61,9 @@ function c9945590.initial_effect(c)
 	e6:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 	e6:SetOperation(c9945590.retreg)
 	c:RegisterEffect(e6)
+	local e7=e6:Clone()
+	e7:SetCode(EVENT_FLIP)
+	c:RegisterEffect(e7)
 end
 function c9945590.retreg(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
@@ -81,6 +84,33 @@ function c9945590.retreg(e,tp,eg,ep,ev,re,r,rp)
 	c:RegisterEffect(e2)
 end
 
+function c9945590.retcon(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	if Duel.GetTurnPlayer()~=tp or c:IsHasEffect(EFFECT_SPIRIT_DONOT_RETURN) then return false end
+	--Optional only while an effect says that Spirit monsters may stay
+	local maynot=c:IsHasEffect(EFFECT_SPIRIT_MAYNOT_RETURN)~=nil
+	return e:IsHasType(EFFECT_TYPE_TRIGGER_F)~=maynot
+end
+function c9945590.retfilter(c)
+	return not (c:IsFaceup() and c:IsType(TYPE_SPIRIT)) and c:IsAbleToHand()
+end
+function c9945590.rettg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	local c=e:GetHandler()
+	local g=Duel.GetMatchingGroup(c9945590.retfilter,tp,LOCATION_MZONE,LOCATION_MZONE,c)
+	Duel.SetOperationInfo(0,CATEGORY_TODECK,c,1,0,0)
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,#g,0,0)
+end
+function c9945590.retop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	if not c:IsRelateToEffect(e) or Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)==0 or not c:IsLocation(LOCATION_EXTRA) then return end
+	local g=Duel.GetMatchingGroup(c9945590.retfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil)
+	if #g>0 then
+		Duel.BreakEffect()
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+	end
+end
+
 c9945590.ritual_material_required=1
 
 function c9945590.setfilter(c)
@@ -96,14 +126,13 @@ function c9945590.settg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_GRAVE)
 end
 function c9945590.setop(e,tp,eg,ep,ev,re,r,rp)
-	Duel.Hint(HINT_SELECTMSG,p,HINTMSG_TODECK)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 	local g=Duel.SelectMatchingCard(tp,Card.IsAbleToDeck,tp,LOCATION_GRAVE,LOCATION_GRAVE,1,10,nil)
 	if #g==0 then return end
 	Duel.SendtoDeck(g,nil,2,REASON_EFFECT)
 	local dc=g:GetCount()
-	local dg=math.floor(dc/5)
-	if dg>2 and Duel.GetLocationCount(tp,LOCATION_SZONE)>1 then dg=2 end
-	if dg~=0 and Duel.IsExistingMatchingCard(c9945590.setfilter,tp,LOCATION_DECK,0,1,nil)~=0
+	local dg=math.min(math.floor(dc/5),2,(Duel.GetLocationCount(tp,LOCATION_SZONE)))
+	if dg>0 and Duel.IsExistingMatchingCard(c9945590.setfilter,tp,LOCATION_DECK,0,1,nil)
 		and Duel.SelectYesNo(tp,aux.Stringid(9945590,1)) then
 			Duel.BreakEffect()
 			local tg=Duel.SelectMatchingCard(tp,c9945590.setfilter,tp,LOCATION_DECK,0,1,dg,nil)

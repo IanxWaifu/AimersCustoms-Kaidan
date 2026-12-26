@@ -63,6 +63,7 @@ function c9945325.activate(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local g=Duel.GetMatchingGroup(c9945325.spfilter,tp,LOCATION_GRAVE,0,nil,e,tp)
 	if g:GetCount()~=0 then
+		local fid=c:GetFieldID()
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sg=g:Select(tp,1,ft,nil)
 		local tc=sg:GetFirst()

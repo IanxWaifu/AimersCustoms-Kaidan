@@ -7,7 +7,7 @@ function c4112.initial_effect(c)
 	e1:SetCountLimit(1,4112)
 	e1:SetCondition(c4112.condition)
 	e1:SetTarget(c4112.target)
-	e1:SetOperation(c4112.operation)
+	e1:SetOperation(c4112.activate)
 	c:RegisterEffect(e1)
 	--Cannnot activate
 	local e2=Effect.CreateEffect(c)

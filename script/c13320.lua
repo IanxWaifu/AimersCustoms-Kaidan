@@ -77,7 +77,7 @@ end
 function c13320.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(c13320.rfilter,tp,LOCATION_EXTRA,0,1,e:GetHandler()) end
 	local g=Duel.SelectMatchingCard(tp,c13320.rfilter,tp,LOCATION_EXTRA,0,1,1,e:GetHandler())
-	Duel.Remove(g,POS_FACE_UP,REASON_COST)
+	Duel.Remove(g,POS_FACEUP,REASON_COST)
 end
 function c13320.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0

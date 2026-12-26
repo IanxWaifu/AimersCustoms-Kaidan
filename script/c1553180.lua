@@ -90,7 +90,7 @@ function s.sumlimit(e,c)
 end
 function s.aclimit(e,re,tp)
 	local rc=re:GetHandler()
-	return rc:IsCode(e:GetLabel()) and ((re:GetActiveType()==TYPE_PENDULUM+TYPE_SPELL and not re:IsHasType(EFFECT_TYPE_ACTIVATE)) or (re:GetActiveType()==TYPE_PENDULUM+TYPE_MONSTER and re:IsHasType(EFFECT_TYPE_TRIGGER)) or re:IsHasType(EFFECT_TYPE_IGNITION))
+	return rc:IsCode(e:GetLabel()) and ((re:GetActiveType()==TYPE_PENDULUM+TYPE_SPELL and not re:IsHasType(EFFECT_TYPE_ACTIVATE)) or (re:GetActiveType()==TYPE_PENDULUM+TYPE_MONSTER and re:IsHasType(EFFECT_TYPE_TRIGGER_O+EFFECT_TYPE_TRIGGER_F)) or re:IsHasType(EFFECT_TYPE_IGNITION))
 end
 
 function s.spfilter(c,e,tp)

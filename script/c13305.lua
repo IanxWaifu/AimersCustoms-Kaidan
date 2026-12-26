@@ -1,7 +1,7 @@
 --電光千鳥
 function c13305.initial_effect(c)
 	--xyz summon
-	aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsAttribute,ATTRIBUTE_WIND),7,3)
+	Xyz.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsAttribute,ATTRIBUTE_WIND),7,3)
 	c:EnableReviveLimit()
 	--atk
 	local e1=Effect.CreateEffect(c)

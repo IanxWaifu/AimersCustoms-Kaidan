@@ -155,7 +155,7 @@ function s.posop(e,tp,eg,ep,ev,re,r,rp)
 end
 
 function s.avcon(e,tp,eg,ep,ev,re,r,rp)
-	return not Duel.GetTurnPlayer()==tp
+	return Duel.GetTurnPlayer()~=e:GetHandlerPlayer()
 end
 function s.avfilter(e,c)
 	return c:IsSetCard(0x12E5) 

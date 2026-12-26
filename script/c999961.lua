@@ -1,6 +1,7 @@
 --Kyoshin’s Divination
 --Scripted by Aimer
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	--Link Summon procedure

@@ -28,18 +28,19 @@ function s.initial_effect(c)
 function s.actfilter2(c,code)
    return c:IsFaceup() and c:IsCode(code)
 end
-function s.actfilter(c,tp,cd)
+function s.actfilter(c,tp)
    return c:IsSetCard(0x12EA) and c:IsType(TYPE_CONTINUOUS) and c:GetActivateEffect():IsActivatable(tp,true)
-      and not Duel.IsExistingMatchingCard(s.actfilter2,tp,LOCATION_ONFIELD,0,1,nil,c:GetCode()) and not c:IsCode(cd)
+      and not Duel.IsExistingMatchingCard(s.actfilter2,tp,LOCATION_ONFIELD,0,1,nil,c:GetCode())
 end
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
    if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and
-   Duel.IsExistingMatchingCard(s.actfilter,tp,LOCATION_DECK,0,1,cd,tp) end
+   Duel.IsExistingMatchingCard(s.actfilter,tp,LOCATION_DECK,0,1,nil,tp) end
 end
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
    if Duel.GetLocationCount(tp,LOCATION_SZONE)>0 then
-   local sg=Duel.SelectMatchingCard(tp,s.actfilter,tp,LOCATION_DECK,0,1,1,nil,cd,tp)
+   local sg=Duel.SelectMatchingCard(tp,s.actfilter,tp,LOCATION_DECK,0,1,1,nil,tp)
    local tc=sg:GetFirst()
+   if not tc then return end
    local te=tc:GetActivateEffect()
    if not te then return end
    local pre={Duel.GetPlayerEffect(tp,EFFECT_CANNOT_ACTIVATE)}

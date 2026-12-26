@@ -61,16 +61,17 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
     local c=e:GetHandler()
     local cards = e:GetLabelObject()
+    local tc,bc
     if cards then
-    local tc = cards[1] -- Get the first card (tc)
-    local bc = cards[2] -- Get the second card (bc)
-end
+        tc = cards[1] -- Your battling monster
+        bc = cards[2] -- Your opponent's battling monster
+    end
     local tg=Duel.GetMatchingGroup(s.checkfilter,tp,0,LOCATION_MZONE,nil)
     if chk==0 then return (bc and not bc:IsDisabled() and bc:IsFaceup()) or (tc and tc:IsSetCard(0x29f) and tc:IsFaceup() and Duel.IsPlayerCanDiscardDeck(tp,2)) or (#tg>0) end
-        if tc then
+        if bc then
             Duel.SetPossibleOperationInfo(0,CATEGORY_DISABLE,nil,1,1-tp,LOCATION_MZONE)
         end
-        if bc then
+        if tc then
             Duel.SetPossibleOperationInfo(0,CATEGORY_DECKDES,nil,0,tp,2)
     end
 end
@@ -113,9 +114,9 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     if cards then
         local tc = cards[1] -- Get the first card (tc)
         local bc = cards[2] -- Get the second card (bc)
-        if tc and not tc:IsDisabled() and tc:IsMonster() then
+        if bc and bc:IsRelateToBattle() and bc:IsNegatableMonster() then
             Duel.BreakEffect()
-            Duel.NegateRelatedChain(tc,RESET_TURN_SET)
+            Duel.NegateRelatedChain(bc,RESET_TURN_SET)
             local e3=Effect.CreateEffect(c)
             e3:SetType(EFFECT_TYPE_SINGLE)
             e3:SetCode(EFFECT_DISABLE)
@@ -128,7 +129,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
             e4:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
             bc:RegisterEffect(e4)
         end
-        if bc and bc:IsFaceup() and Duel.IsPlayerCanDiscardDeck(tp,2) then
+        if tc and tc:IsRelateToBattle() and tc:IsFaceup() and Duel.IsPlayerCanDiscardDeck(tp,2) then
             Duel.BreakEffect()
             Duel.DiscardDeck(tp,2,REASON_EFFECT)
             local og=Duel.GetOperatedGroup():Filter(s.checkfilter2,nil)
@@ -140,7 +141,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
             e5:SetValue(#og*500)
             tc:RegisterEffect(e5)
             local e6=e5:Clone()
-            e6:SetCode(EVENT_UPDATE_DEFENSE)
+            e6:SetCode(EFFECT_UPDATE_DEFENSE)
             tc:RegisterEffect(e6)
         end
     end

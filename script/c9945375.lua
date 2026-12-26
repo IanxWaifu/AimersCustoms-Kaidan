@@ -74,15 +74,15 @@ function c9945375.valcheck(e,c)
 		e:GetLabelObject():SetLabel(0)
 	end
 end
-function c9945375.spfilter(c,lv,e,tp)
+function c9945375.spfilter(c,e,tp)
 	return c:IsFaceup() and c:IsType(TYPE_SYNCHRO) and c:IsAbleToDeck() and c:IsType(TYPE_SYNCHRO) and c:IsSetCard(0x2050)
-		and Duel.IsExistingMatchingCard(c9945375.filter2,tp,LOCATION_EXTRA,0,1,nil,c:GetLevel(),e,tp)
+		and Duel.IsExistingMatchingCard(c9945375.spfilter2,tp,LOCATION_EXTRA,0,1,nil,c:GetLevel(),e,tp)
 end
 function c9945375.spfilter2(c,lv,e,tp)
 	return c:IsType(TYPE_SYNCHRO) and c:IsSetCard(0x204f) and c:GetLevel()==lv and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function c9945375.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chck:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and c9945375.spfilter(chkc) and chkc~=e:GetHandler() end
+	if chkc then return chkc:IsControler(tp) and chkc:IsLocation(LOCATION_MZONE) and c9945375.spfilter(chkc,e,tp) and chkc~=e:GetHandler() end
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>-1 and Duel.IsExistingTarget(c9945375.spfilter,tp,LOCATION_MZONE,0,1,e:GetHandler(),e,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 	local g=Duel.SelectTarget(tp,c9945375.spfilter,tp,LOCATION_MZONE,0,1,1,e:GetHandler(),e,tp)

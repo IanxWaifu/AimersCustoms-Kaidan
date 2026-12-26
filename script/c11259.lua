@@ -27,7 +27,7 @@ end
 function c11259.drop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if not re:GetHandler():IsType(TYPE_SPELL+TYPE_TRAP) or not re:GetHandler():IsSetCard(0x2BF2) or not c:IsLocation(LOCATION_MZONE) or not c:IsFaceup() then return end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOHAND)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local g=Duel.SelectMatchingCard(tp,Card.IsAbleToHand,tp,0,LOCATION_MZONE,1,1,nil)
 	Duel.SendtoHand(g,nil,REASON_EFFECT)
 end

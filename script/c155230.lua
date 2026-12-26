@@ -73,6 +73,6 @@ function c155230.aop(e,tp,eg,ep,ev,re,r,rp)
 		end
 	end
 end
-function c155230.valcon(e,re,r,rp)
-	return bit.band(r,REASON_EFFECT)~=0 and ep~=tp
+function c155230.valcon(e,re,rp)
+	return rp==1-e:GetHandlerPlayer()
 end

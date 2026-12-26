@@ -53,7 +53,7 @@ end
 function c13331.desop(e,tp,eg,ep,ev,re,r,rp)
 	local ct1=Duel.GetMatchingGroupCount(Card.IsDestructable,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)
 	local rg=Duel.SelectMatchingCard(tp,c13331.tgfilter,tp,LOCATION_EXTRA,0,1,3,nil)
-	local ct2=Duel.Remove(rg,POS_FACEP,REASON_EFFECT)
+	local ct2=Duel.Remove(rg,POS_FACEUP,REASON_EFFECT)
 	if ct2==0 then return end
 	Duel.BreakEffect()
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)

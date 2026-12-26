@@ -1,6 +1,7 @@
 --Novalxon Matron Entrophyra
 --Scripted by Aimer
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Must be properly summoned before reviving
 	c:EnableReviveLimit()

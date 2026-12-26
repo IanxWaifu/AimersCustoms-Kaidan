@@ -1,6 +1,7 @@
 --Genosynx Plagrixva
 --Scripted by Aimer
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Synchro Summon
 	Synchro.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsRace,RACE_ILLUSION),1,1,aux.FilterBoolFunctionEx(Card.IsType,TYPE_SPIRIT),1,99)

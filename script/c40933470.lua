@@ -22,7 +22,7 @@ function c40933470.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 
-function c40933470.filter(c)
+function c40933470.filter(c,tp)
 	return c:IsSetCard(0x3052) and not c:IsCode(40933470) and c:IsAbleToHand()
 	and Duel.IsExistingMatchingCard(c40933470.sfilter,tp,LOCATION_DECK,0,1,nil,c:GetCode())
 end
@@ -30,10 +30,10 @@ function c40933470.sfilter(c,code)
 	return c:IsSetCard(0x3052) and not c:IsCode(code)
 end
 function c40933470.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and c40933470.filter(chkc) end
-	if chk==0 then return Duel.IsExistingTarget(c40933470.filter,tp,LOCATION_GRAVE,0,1,nil) end
+	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and c40933470.filter(chkc,tp) end
+	if chk==0 then return Duel.IsExistingTarget(c40933470.filter,tp,LOCATION_GRAVE,0,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectTarget(tp,c40933470.filter,tp,LOCATION_GRAVE,0,1,1,nil)
+	local g=Duel.SelectTarget(tp,c40933470.filter,tp,LOCATION_GRAVE,0,1,1,nil,tp)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,0)
 	Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,1,tp,LOCATION_DECK)
 end

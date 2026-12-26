@@ -43,14 +43,15 @@ s.listed_names={id}
 
 function s.movetg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
     if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and chkc:IsSetCard(SET_NOVALXON) end
-    if chk==0 then return Duel.IsExistingTarget(aux.FaceupFilter(Card.IsSetCard,SET_NOVALXON),tp,LOCATION_MZONE,0,1,nil) end
+    if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE,PLAYER_NONE,0)>0
+        and Duel.IsExistingTarget(aux.FaceupFilter(Card.IsSetCard,SET_NOVALXON),tp,LOCATION_MZONE,0,1,nil) end
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
     Duel.SelectTarget(tp,aux.FaceupFilter(Card.IsSetCard,SET_NOVALXON),tp,LOCATION_MZONE,0,1,1,nil)
 end
 
 function s.moveop(e,tp,eg,ep,ev,re,r,rp)
     local tc=Duel.GetFirstTarget()
-    if tc and tc:IsRelateToEffect(e) then
+    if tc and tc:IsRelateToEffect(e) and Duel.GetLocationCount(tc:GetControler(),LOCATION_MZONE,PLAYER_NONE,0)>0 then
         local p1,p2,i
         if tc:IsControler(tp) then
             i=0

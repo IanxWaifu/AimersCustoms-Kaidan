@@ -12,7 +12,7 @@ function s.initial_effect(c)
 	e1:SetOperation(s.activate)
 	c:RegisterEffect(e1)
 end
-function s.afilter(c)
+function s.afilter(c,tp)
 	return (c:IsFaceup() and c:IsCode(1553110)) or (Duel.IsExistingMatchingCard(s.bfilter,tp,LOCATION_ONFIELD,0,1,nil) and Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_ONFIELD,0,1,nil))
 end
 function s.bfilter(c)
@@ -28,7 +28,7 @@ function s.efilter(c)
 	return c:IsCode(1553120)
 end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
-	if ep==tp or not Duel.IsExistingMatchingCard(s.afilter,tp,LOCATION_ONFIELD,0,1,nil) then return false end
+	if ep==tp or not Duel.IsExistingMatchingCard(s.afilter,tp,LOCATION_ONFIELD,0,1,nil,tp) then return false end
 	return Duel.IsChainNegatable(ev) and (re:IsActiveType(TYPE_MONSTER) or re:IsHasType(EFFECT_TYPE_ACTIVATE))
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -43,7 +43,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Remove(eg,POS_FACEDOWN,REASON_EFFECT)
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.efilter),tp,LOCATION_GRAVE+LOCATION_EXTRA,0,nil)
 		local g2=Duel.GetMatchingGroup(s.dfilter,tp,LOCATION_ONFIELD,0,nil)
-		if g:GetCount()>0 and g2:GetCount()<=0 and Duel.GetLocationCountFromEx(tp,LOCATION_MZONE)>0 
+		if g:GetCount()>0 and g2:GetCount()<=0 and Duel.GetLocationCountFromEx(tp)>0 
 			and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
 			Duel.BreakEffect()
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)

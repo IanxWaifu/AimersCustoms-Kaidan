@@ -18,7 +18,6 @@ function s.initial_effect(c)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetCountLimit(1,id+1)
-	e2:SetCost(s.thcost)
 	e2:SetTarget(s.thtg)
 	e2:SetOperation(s.thop)
 	c:RegisterEffect(e2)
@@ -51,54 +50,39 @@ end
 --	if not re then return false end
 --	return re:GetHandler():IsSetCard(0x3052)
 --end
-function s.filter1(c,e,tp)
-	return c:IsSetCard(0x3052) and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_MZONE,0,1,nil,atk,batk,dif2)
+function s.filter1(c)
+	return c:IsFaceup() and c:IsSetCard(0x3052) and c:GetAttack()~=c:GetBaseAttack()
 end
-function s.filter2(c,dif2)
-	return c:GetAttack()<=dif2 and c:IsSetCard(0x3052) and c:IsAbleToHand() and c:IsType(TYPE_MONSTER)
+function s.filter2(c,dif)
+	return c:IsSetCard(0x3052) and c:IsType(TYPE_MONSTER) and c:IsAttackBelow(dif) and c:IsAbleToHand()
 end
-function s.thfilter(c,dif2,atk,batk)
-	local atk=c:GetAttack()
-	local batk=c:GetBaseAttack()
-	local dif2=(batk>atk) and (batk-atk) or (atk-batk)
-	return atk and batk and dif2 and c:IsSetCard(0x3052) and c:GetAttack()~=c:GetBaseAttack()
-	and Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_DECK,0,1,nil,dif2)
-end
-function s.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
-	local g=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_MZONE,0,nil)
-	if chk==0 then return #g>0 end
-	local og=Duel.GetOperatedGroup()
-	local tc=g:GetFirst()
-	local c=e:GetHandler()
-	local atk=tc:GetAttack()
-	local batk=tc:GetBaseAttack()
-	local dif=(batk>atk) and (batk-atk) or (atk-batk)
-	local atk2=og:GetSum(Card.GetAttack)
-	local batk2=og:GetSum(Card.GetBaseAttack)
-	local dif2=(batk2>atk2) and (batk2-atk2) or (atk2-batk2)
-	while tc do
-		local e2=Effect.CreateEffect(e:GetHandler())
-		e2:SetType(EFFECT_TYPE_SINGLE)
-		e2:SetCode(EFFECT_SET_ATTACK_FINAL)
-		e2:SetReset(RESET_EVENT+0x1fe0000)
-		e2:SetValue(tc:GetBaseAttack())
-		tc:RegisterEffect(e2,true)
-		tc=g:GetNext()
-		e:SetLabel(dif2)
-	end
+--Total difference between the current and original ATK of your "Mecha Girl" monsters
+function s.atkdif(c)
+	return math.abs(c:GetAttack()-c:GetBaseAttack())
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local dif2=e:GetLabel()
-	if chk==0 then return Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_DECK,0,1,nil,dif2) end
+	local g=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_MZONE,0,nil)
+	if chk==0 then return #g>0 and Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_DECK,0,1,nil,g:GetSum(s.atkdif)) end
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
-	local dif2=e:GetLabel()
+	local g=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_MZONE,0,nil)
+	if #g==0 then return end
+	local dif=g:GetSum(s.atkdif)
+	for tc in g:Iter() do
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_SET_ATTACK_FINAL)
+		e1:SetReset(RESET_EVENT+0x1fe0000)
+		e1:SetValue(tc:GetBaseAttack())
+		tc:RegisterEffect(e1)
+	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectMatchingCard(tp,s.filter2,tp,LOCATION_DECK,0,1,1,nil,dif2)
-	if #g>0 then
-		Duel.SendtoHand(g,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,g)
+	local sg=Duel.SelectMatchingCard(tp,s.filter2,tp,LOCATION_DECK,0,1,1,nil,dif)
+	if #sg>0 then
+		Duel.BreakEffect()
+		Duel.SendtoHand(sg,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,sg)
 	end
 end
 

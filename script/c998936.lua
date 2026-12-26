@@ -132,7 +132,7 @@ function s.dgfilter(c,e,tp)
 end
 function s.disop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.NegateEffect(ev) and re:GetHandler():IsRelateToEffect(re) then
-		Duel.Remove(eg,PUS_FACEUP,REASON_EFFECT)
+		Duel.Remove(eg,POS_FACEUP,REASON_EFFECT)
 		local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.dgfilter),tp,LOCATION_HAND+LOCATION_GRAVE,0,nil,e,tp)
 		if #g<=0 then return end
 		if #g>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then

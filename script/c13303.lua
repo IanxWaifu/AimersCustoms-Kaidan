@@ -1,7 +1,7 @@
 --Harpie's Orchestra of Seventh Heaven
 function c13303.initial_effect(c)
 	--xyz summon
-	aux.AddXyzProcedure(c,aux.FilterBoolFunction(Card.IsAttribute,ATTRIBUTE_WIND),4,3,nil,nil,99)
+	Xyz.AddProcedure(c,aux.FilterBoolFunctionEx(Card.IsAttribute,ATTRIBUTE_WIND),4,3,nil,nil,Xyz.InfiniteMats)
 	c:EnableReviveLimit()
 	--change effect
 	local e1=Effect.CreateEffect(c)

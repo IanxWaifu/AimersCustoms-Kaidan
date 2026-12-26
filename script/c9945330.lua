@@ -20,10 +20,13 @@ function c9945330.initial_effect(c)
 	e2:SetOperation(c9945330.operation)
 	c:RegisterEffect(e2)
 end
+function c9945330.lvfilter(c)
+	return c:IsFaceup() and c:IsSetCard(0x204F) and c:GetLevel()>0
+end
 function c9945330.lvtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
 	if chkc then return chkc~=c and chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(tp) and c9945330.lvfilter(chkc) end
-	if chk==0 then return Duel.IsExistingTarget(c9945330.atkfilter2,tp,LOCATION_MZONE,0,1,c) end
+	if chk==0 then return Duel.IsExistingTarget(c9945330.lvfilter,tp,LOCATION_MZONE,0,1,c) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SELF)
 	Duel.SelectTarget(tp,c9945330.lvfilter,tp,LOCATION_MZONE,0,1,1,c)
 end
@@ -47,15 +50,24 @@ function c9945330.lvop(e,tp,eg,ep,ev,re,r,rp)
 		c:RegisterEffect(e2)
 	end
 end
+function c9945330.costfilter(c,tp)
+	return c:IsSetCard(0x204F) and c:IsType(TYPE_MONSTER) and (c:IsLocation(LOCATION_HAND) or c:IsFaceup())
+		and c:IsAbleToDeckAsCost() and Duel.GetMZoneCount(tp,c)>0
+end
 function c9945330.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(Card.IsAbleToDeckAsCost,tp,LOCATION_HAND,0,1,nil) end
+	e:SetLabel(1)
+	if chk==0 then return Duel.IsExistingMatchingCard(c9945330.costfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil,tp) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-	local g=Duel.SelectMatchingCard(tp,Card.IsAbleToDeckAsCost,tp,LOCATION_HAND,0,1,1,nil)
+	local g=Duel.SelectMatchingCard(tp,c9945330.costfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil,tp)
 	Duel.SendtoDeck(g,nil,0,REASON_COST)
 end
 function c9945330.target(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false) end
+	if chk==0 then
+		--The cost already made sure a zone is free (the returned card may be the one that frees it)
+		local zone=e:GetLabel()==1 or Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		e:SetLabel(0)
+		return zone and e:GetHandler():IsCanBeSpecialSummoned(e,0,tp,false,false)
+	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,e:GetHandler(),1,0,0)
 end
 function c9945330.operation(e,tp,eg,ep,ev,re,r,rp)

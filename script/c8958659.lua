@@ -169,7 +169,7 @@ end
 
 
 function s.eftg(e,c)
-	return c:IsFaceup() and c:IsSetCard({SET_EXOSISTER,ZET_ZEFRA}) and c:IsType(TYPE_XYZ) and e:GetHandler():GetOverlayGroup():IsContains(c)
+	return c:IsFaceup() and c:IsSetCard({SET_EXOSISTER,SET_ZEFRA}) and c:IsType(TYPE_XYZ) and e:GetHandler():GetOverlayGroup():IsContains(c)
 end
 
 function s.sefilter(c,tp)

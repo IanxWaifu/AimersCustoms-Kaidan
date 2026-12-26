@@ -153,5 +153,5 @@ function s.repop(e,tp,eg,ep,ev,re,r,rp)
     if not token then return end
 
     Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-    Duel.SpecialSummon(token,0,tp,p,false,false,POS_FACEUP)
+    Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)
 end

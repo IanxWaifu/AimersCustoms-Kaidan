@@ -1,6 +1,7 @@
 --Novalxon Epochira
 --Scripted by Aimer
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Apply the Astral typing / slide procedure
 	Astral.AddProcedure(c)

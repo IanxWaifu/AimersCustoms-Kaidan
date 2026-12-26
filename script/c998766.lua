@@ -44,7 +44,7 @@ end
 
 --Direct Attack
 function s.eftg(e,c)
-	return e:GetHandler():GetMutalLinkedGroup() and c:IsSetCard(0x12EE)
+	return c:IsSetCard(0x12EE) and e:GetHandler():GetMutualLinkedGroup():IsContains(c)
 end
 
 function s.spcfilter(c,lg)
@@ -116,7 +116,7 @@ end
 function s.spfilter(c,e,tp,mc)
 	return c:IsType(TYPE_LINK) and Duel.GetLocationCountFromEx(tp,tp,mc,c)>0 and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_LINK,tp,false,false) and c:IsSetCard(0x12EE)
 end
-function s.chkfilter(c,lv,ft)
+function s.chkfilter(c,lv,ft,tp)
 	return c:IsFaceup() and c:IsAbleToGrave() and c:GetLink()>=lv and (ft>-1 or c:IsInMainMZone(tp))  and  c:IsSetCard(0x12EE) and c:IsLinkMonster()
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
@@ -128,19 +128,18 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local elv=e:GetHandler():GetLink()
 	local lv=(elv>=mlv) and 1 or (mlv-elv)
 	if chk==0 then return ft>-1 and e:GetHandler():IsAbleToRemove()
-		and Duel.IsExistingMatchingCard(s.chkfilter,tp,LOCATION_MZONE,0,1,e:GetHandler(),lv,ft) end
+		and Duel.IsExistingMatchingCard(s.chkfilter,tp,LOCATION_MZONE,0,1,e:GetHandler(),lv,ft,tp) end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local sg=Duel.GetMatchingGroup(s.spfilter,tp,LOCATION_EXTRA,0,nil,e,tp)
-	if chkc then return sg:IsContains(chkc) and chkc:IsLinkBelow(e:GetLabel()) end
 	if #sg==0 then return false end
 	local mg,mlv=sg:GetMinGroup(Card.GetLink)
 	local elv=e:GetHandler():GetLink()
 	local lv=(elv>=mlv) and 1 or (mlv-elv)
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local g=Duel.SelectMatchingCard(tp,s.chkfilter,tp,LOCATION_MZONE,0,1,1,e:GetHandler(),lv,ft)
+	local g=Duel.SelectMatchingCard(tp,s.chkfilter,tp,LOCATION_MZONE,0,1,1,e:GetHandler(),lv,ft,tp)
 	local slv=elv+g:GetFirst():GetLink()
 	Duel.SendtoGrave(g,REASON_EFFECT)
 	Duel.Remove(e:GetHandler(),POS_FACEUP,REASON_EFFECT)

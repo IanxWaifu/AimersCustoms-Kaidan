@@ -43,29 +43,21 @@ function s.initial_effect(c)
 	e5:SetCondition(s.xyzcon2)
 	e5:SetValue(1)
 	c:RegisterEffect(e5)
-	--Disable Battle
-	local e6=Effect.CreateEffect(c)
-	e6:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-	e6:SetCode(EVENT_BATTLED)
-	e6:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-	e6:SetRange(LOCATION_MZONE)
-	e6:SetCondition(s.xyzcon3)
-	e6:SetOperation(s.disgy)
-	c:RegisterEffect(e6)
-	--Disable Effect
+	--Remember cards sent to the opponent's GY by a "Stellarius" Fusion, Link, or Xyz Monster (battle or effect)
 	local e7=Effect.CreateEffect(c)
 	e7:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e7:SetCode(EVENT_TO_GRAVE)
 	e7:SetRange(LOCATION_MZONE)
 	e7:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-	e7:SetCondition(s.discon2)
-	e7:SetOperation(s.disgy2)
+	e7:SetOperation(s.disgy)
 	c:RegisterEffect(e7)
+	--Negate their effects in the GY
 	local e8=Effect.CreateEffect(c)
 	e8:SetType(EFFECT_TYPE_FIELD)
 	e8:SetCode(EFFECT_DISABLE)
 	e8:SetRange(LOCATION_MZONE)
 	e8:SetTargetRange(0,LOCATION_GRAVE)
+	e8:SetCondition(s.xyzcon3)
 	e8:SetTarget(s.distg2)
 	c:RegisterEffect(e8)
 	local e9=e8:Clone()
@@ -112,16 +104,18 @@ function s.xyzcon3(e)
 	return e:GetHandler():GetOverlayGroup():GetClassCount(Card.GetAttribute)>=3
 end
 
-function s.discon2(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	local tc=Duel.GetFirstTarget()
-	e:SetLabelObject(tc)
-	return tc and (tc:GetReason()&0x40)==0x40 and c:GetOverlayGroup():GetClassCount(Card.GetAttribute)>=4 and re:GetOwner():IsSetCard(0x12D9) and re:GetOwner():IsType(TYPE_FUSION+TYPE_LINK+TYPE_XYZ)
+function s.srcfilter(c)
+	return c and c:IsSetCard(0x12D9) and c:IsType(TYPE_FUSION+TYPE_LINK+TYPE_XYZ)
 end
-
-function s.disgy2(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetLabelObject(tc)
-	c:RegisterFlagEffect(997701,RESET_EVENT+0x17a0000,0,1)
+function s.disgy(e,tp,eg,ep,ev,re,r,rp)
+	for tc in aux.Next(eg:Filter(Card.IsControler,nil,1-tp)) do
+		if (tc:IsReason(REASON_BATTLE) and s.srcfilter(tc:GetReasonCard()))
+			or (tc:IsReason(REASON_EFFECT) and re and re:IsMonsterEffect() and s.srcfilter(re:GetHandler())) then
+			tc:RegisterFlagEffect(id,RESETS_STANDARD_PHASE_END,0,1)
+		end
+	end
+	--Makes the engine check again which cards are negated
+	Duel.AdjustInstantly(e:GetHandler())
 end
 function s.distg2(e,c)
 	return c:GetFlagEffect(997701)~=0

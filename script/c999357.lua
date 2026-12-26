@@ -219,8 +219,10 @@ function s.spfilter(c,e,tp)
 end
 function s.thcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil)
-	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
+	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
+		and e:GetHandler():CheckRemoveOverlayCard(tp,2,REASON_COST)
 	local c=e:GetHandler()
+	local op=0
 	if chk==0 then return (e:GetHandler():CheckRemoveOverlayCard(tp,1,REASON_COST) and b1) or (e:GetHandler():CheckRemoveOverlayCard(tp,2,REASON_COST) and b2) end
 	if (b1 and b2) then
 		op=Duel.SelectOption(tp,aux.Stringid(id,1),aux.Stringid(id,2))
@@ -244,7 +246,7 @@ end
 
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil)
-	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
+	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
 	if chk==0 then return b1 or b2 end
 	local op=e:GetLabel()
 	if op==0 then
@@ -259,7 +261,7 @@ end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local opt=e:GetLabel()
 	local b1=Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil)
-	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
+	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK+LOCATION_GRAVE,0,1,nil,e,tp)
 	if b1 and opt==0 then
 		--To hand
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
@@ -295,7 +297,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.splimit(e,c,sump,sumtype,sumpos,targetp,se)
     -- Check if the summoning card or its source is a "0x29f" card
-    return not c:IsSetCard(0x29f) and (sumtype&SUMMON_TYPE_SPECIAL)==SUMMON_TYPE_SPECIAL and not se:GetHandler():IsSetCard(0x29f)
+    return not c:IsSetCard(0x29f) and (sumtype&SUMMON_TYPE_SPECIAL)==SUMMON_TYPE_SPECIAL and not (se and se:GetHandler():IsSetCard(0x29f))
 end
 
 

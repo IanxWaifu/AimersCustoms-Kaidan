@@ -79,13 +79,13 @@ end
 function c1501.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_REMOVED) and chkc:IsControler(tp) and c1501.filter(chkc,e,tp) end
 	if chk==0 then return Duel.IsExistingTarget(c1501.filter,tp,LOCATION_REMOVED,0,1,nil,e,tp) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
+	Duel.SelectTarget(tp,c1501.filter,tp,LOCATION_REMOVED,0,1,1,nil,e,tp)
 end
 function c1501.operation(e,tp,eg,ep,ev,re,r,rp)
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
-	local g=Duel.SelectTarget(tp,c1501.filter,tp,LOCATION_REMOVED,0,1,1,nil,e,tp)
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,0)
-	if g:GetCount()>0 then
-		Duel.PSendtoExtra(g,nil,REASON_EFFECT)
+	local tc=Duel.GetFirstTarget()
+	if tc and tc:IsRelateToEffect(e) then
+		Duel.SendtoExtraP(tc,nil,REASON_EFFECT)
 	end
 end
 function c1501.spcon(e)
@@ -95,7 +95,7 @@ function c1501.spfilter(c)
 	return c:IsSetCard(0x5DC) and c:IsType(TYPE_MONSTER) and c:IsAbleToHand()
 end
 function c1501.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c1501spfilter,tp,LOCATION_DECK,0,1,nil) end
+	if chk==0 then return Duel.IsExistingMatchingCard(c1501.spfilter,tp,LOCATION_DECK,0,1,nil) end
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
 end
 function c1501.spop(e,tp,eg,ep,ev,re,r,rp)

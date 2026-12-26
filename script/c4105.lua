@@ -5,7 +5,7 @@ function c4105.initial_effect(c)
 	e1:SetCode(EVENT_ATTACK_ANNOUNCE)
 	e1:SetCondition(c4105.condition)
 	e1:SetCost(c4105.cost)
-	e1:SetOperation(c4105.activate)
+	e1:SetOperation(c4105.operation)
 	c:RegisterEffect(e1)
 	--Search
 	local e2=Effect.CreateEffect(c)
@@ -22,12 +22,12 @@ function c4105.condition(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetAttacker():IsControler(1-tp)
 end
 function c4105.filter(c)
-	return c:IsSetCard(0x1004) and c:IsType(TYPE_MONSTER) and c:IsAbleToRemoveAsCost()
+	return c:IsSetCard(0x1004101D) and c:IsType(TYPE_MONSTER) and c:IsAbleToRemoveAsCost()
 end
 function c4105.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(c4105.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1) end
+	if chk==0 then return Duel.IsExistingMatchingCard(c4105.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-	local g=Duel.SelectMatchingCard(tp,c4105.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1)
+	local g=Duel.SelectMatchingCard(tp,c4105.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil)
 	Duel.Remove(g,POS_FACEUP,REASON_COST)
 end
 function c4105.operation(e,tp,eg,ep,ev,re,r,rp)

@@ -1,7 +1,7 @@
 --暗黒方界邪神クリムソン・ノヴァ・トリニティ
 function c155395.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddFusionProcFunFunRep(c,c155395.mfilter1,c155395.mfilter1,2,2,true)
+	Fusion.AddProcFunRep(c,c155395.mfilter1,3,true)
 	--spsummon condition
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
@@ -81,8 +81,8 @@ function c155395.negop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function c155395.efilter(e,te)
-	return te:IsActiveType(TYPE_SPELL) or te:IsActiveType(TYPE_TRAP) and te:GetOwnerPlayer()~=e:GetHandlerPlayer()
+	return te:IsActiveType(TYPE_SPELL+TYPE_TRAP) and te:GetOwnerPlayer()~=e:GetHandlerPlayer()
 end
-function c155395.mfilter1(c)
-	return c:IsFusionCode(70781052) or c:IsFusionSetCard(0x10af)
+function c155395.mfilter1(c,fc,sumtype,tp)
+	return c:IsSummonCode(fc,sumtype,tp,70781052) or c:IsSetCard(0x10af,fc,sumtype,tp)
 end

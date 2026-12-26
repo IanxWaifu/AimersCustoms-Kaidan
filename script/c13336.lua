@@ -53,7 +53,7 @@ function c13336.filter(c)
 	return c:IsFaceup() and c:IsSetCard(0x5DD)
 end
 function c13336.atkcon(e)
-	return Duel.IsExistingMatchingCard(c13336.filter,tp,LOCATION_MZONE,0,1,e:GetHandler())
+	return Duel.IsExistingMatchingCard(c13336.filter,e:GetHandlerPlayer(),LOCATION_MZONE,0,1,e:GetHandler())
 end
 function c13336.filter2(c)
 	return c:IsFaceup() and c:GetAttack()==0 and c:IsDestructable()

@@ -11,7 +11,7 @@ function c11263.initial_effect(c)
 end
 function c11263.tokencon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and Duel.IsPlayerCanSpecialSummonMonster(tp,11264,0,0x4011,1000,1000,1,RACE_WINDBEAST,ATTRIBUTE_WIND)
+		and Duel.IsPlayerCanSpecialSummonMonster(tp,11264,0,0x4011,1000,1000,1,RACE_WINGEDBEAST,ATTRIBUTE_WIND)
 end
 function c11263.tokenop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()

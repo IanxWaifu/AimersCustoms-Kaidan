@@ -50,18 +50,16 @@ end
 function c13332.filter(c,e,tp,mg)
 	return mg:IsContains(c) and c:IsType(TYPE_MONSTER) and not c:IsType(TYPE_TUNER) and c:IsAbleToHand()
 end
-function c13332.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_EXTRA) and chkc:IsControler(tp) and c13332.filter(chkc,e,tp,eg:GetFirst():GetMaterial()) end
-	if chk==0 then return Duel.IsExistingTarget(c13332.filter,tp,LOCATION_EXTRA,0,1,nil,e,tp,eg:GetFirst():GetMaterial()) end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOHAND)
-	local g=Duel.SelectTarget(tp,c13332.filter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,eg:GetFirst():GetMaterial())
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,0)
+function c13332.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(c13332.filter,tp,LOCATION_EXTRA,0,1,nil,e,tp,eg:GetFirst():GetMaterial()) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_EXTRA)
 end
 function c13332.operation(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetFirstTarget()
-	if tc and tc:IsRelateToEffect(e) then
-		Duel.SendtoHand(tc,nil,REASON_EFFECT)
-		Duel.ConfirmCards(1-tp,tc)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectMatchingCard(tp,c13332.filter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,eg:GetFirst():GetMaterial())
+	if #g>0 then
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,g)
 	end
 end
 function c13332.thcon(e,tp,eg,ep,ev,re,r,rp)

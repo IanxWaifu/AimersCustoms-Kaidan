@@ -31,7 +31,7 @@ function c455635.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
 	end
 end
-function c455635.filter1(c,e)
+function c455635.filter1(c,e,tp)
 	return not c:IsImmuneToEffect(e) and c:IsOnField() and c:IsControler(tp)
 end
 function c455635.filter2(c,e,tp,m,f,chkf)
@@ -40,7 +40,7 @@ function c455635.filter2(c,e,tp,m,f,chkf)
 end
 function c455635.activate(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and PLAYER_NONE or tp
-	local mg1=Duel.GetFusionMaterial(tp):Filter(c455635.filter1,nil,e)
+	local mg1=Duel.GetFusionMaterial(tp):Filter(c455635.filter1,nil,e,tp)
 	local sg1=Duel.GetMatchingGroup(c455635.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
 	local sg2=nil

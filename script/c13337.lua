@@ -54,7 +54,7 @@ function c13337.condition(e,tp,eg,ep,ev,re,r,rp)
 	return tc and tc:IsSetCard(0x5DD)
 end
 function c13337.filter(c)
-	return c:IsFaceup() and c:GetAttack()>0 and c:GetDefence()>0
+	return c:IsFaceup() and c:GetAttack()>0 and c:GetDefense()>0
 end
 function c13337.desfilter(c)
 	return c:IsSetCard(0x5DD) and c:IsFaceup() and c:GetAttack()>0

@@ -32,7 +32,7 @@ end
 
 function s.aeternummaterialcheck(card)
     local card_id = card:GetCode()
-    for _, id in ipairs(aeternum_material_table) do
+    for _, id in ipairs(aeternum_material_table or {}) do
         if id == card_id then
             return true -- Card is in the aeternum_material_table
         end

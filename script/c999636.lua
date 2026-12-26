@@ -1,9 +1,10 @@
 --Scripted by IanxWaifu
 --Ledger of Perdigrim
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Custom Fusion Activation
-	local e1=Fusion.CreateSummonEff({handler=c,fusfilter=s.fusfilter,matfilter=aux.False,extrafil=s.extrafilter,stage2=s.stage2,extraop=s.extraop})
+	local e1=Fusion.CreateSummonEff({handler=c,fusfilter=s.fusfilter,matfilter=aux.FALSE,extrafil=s.extrafilter,stage2=s.stage2,extraop=s.extraop})
 	e1:SetCountLimit(1,id)
 	c:RegisterEffect(e1)
 	local e2=Effect.CreateEffect(c)

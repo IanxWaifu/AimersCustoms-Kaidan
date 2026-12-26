@@ -147,7 +147,7 @@ function c11272.atcon(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local bc=c:GetBattleTarget()
 	return c==Duel.GetAttacker() and bc and  bc:IsRelateToBattle()
-		and c:IsChainAttackable(2)
+		and c:CanChainAttack(2)
 end
 function c11272.atop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.ChainAttack(e:GetHandler():GetBattleTarget())

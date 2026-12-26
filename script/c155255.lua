@@ -74,8 +74,8 @@ function c155255.effop(e,tp,eg,ep,ev,re,r,rp)
 		tc=g:GetNext()
 	end
 end
-function c155255.valcon(e,re,r,rp)
-	return bit.band(r,REASON_EFFECT)~=0 and ep~=tp
+function c155255.valcon(e,re,rp)
+	return rp==1-e:GetHandlerPlayer()
 end
 function c155255.adcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetTurnPlayer()==tp
@@ -84,7 +84,7 @@ function c155255.adfilter(c)
 	return c:IsRace(RACE_FIEND) and c:IsAbleToHand()
 end
 function c155255.adtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return chkc:IsLocation(LOCATION_REMOVED) and chkc:IsControler(tp) and c155255adfilter(chkc) end
+	if chkc then return chkc:IsLocation(LOCATION_REMOVED) and chkc:IsControler(tp) and c155255.adfilter(chkc) end
 	if chk==0 then return Duel.IsExistingTarget(c155255.adfilter,tp,LOCATION_REMOVED,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 	local g=Duel.SelectTarget(tp,c155255.adfilter,tp,LOCATION_REMOVED,0,1,1,nil)

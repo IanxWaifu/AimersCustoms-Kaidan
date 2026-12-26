@@ -25,6 +25,12 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 end
 
+function s.tgfilter(c)
+	return c:IsSetCard(0x12EA) and c:IsAbleToGrave()
+end
+function s.rmfilter(c)
+	return c:IsSetCard(0x12EA) and c:IsAbleToRemove()
+end
 function s.efftg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsExistingMatchingCard(s.tgfilter,tp,LOCATION_DECK,0,1,nil)
 	local b2=Duel.IsExistingMatchingCard(s.rmfilter,tp,LOCATION_DECK,0,1,nil)

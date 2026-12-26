@@ -1,6 +1,7 @@
 --Novalxon Chronosia
 --Scripted by Aimer (Astral proc updated for the Kaidan core mechanic)
 local s,id=GetID()
+Duel.LoadScript('AimersAux.lua')
 function s.initial_effect(c)
 	--Apply the Astral typing / slide procedure (replaces Aimer.AddAstralShift)
 	Astral.AddProcedure(c)

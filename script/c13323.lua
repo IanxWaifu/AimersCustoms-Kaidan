@@ -60,11 +60,7 @@ function c13323.mfilter2(c)
 	return c:IsHasEffect(EFFECT_HAND_SYNCHRO) and c:IsType(TYPE_MONSTER)
 end
 function c13323.cfilter(c,syn)
-	local b1=true
-	if c:IsHasEffect(EFFECT_HAND_SYNCHRO) then
-		b1=Duel.CheckTunerMaterial(syn,c,nil,c13323.mfilter,1,99)
-	end
-	return b1 and syn:IsSynchroSummonable(c)
+	return syn:IsSynchroSummonable(c)
 end
 function c13323.spfilter(c,mg)
 	return mg:IsExists(c13323.cfilter,1,nil,c)
